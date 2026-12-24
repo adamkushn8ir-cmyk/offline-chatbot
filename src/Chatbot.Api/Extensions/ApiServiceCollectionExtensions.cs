@@ -175,7 +175,7 @@ internal static class ApiServiceCollectionExtensions
                         await context.Response.WriteAsJsonAsync(
                             new ApiErrorResponse(
                                 ApplicationErrorCodes.Unauthenticated,
-                                "You must sign in to perform this action.",
+                                "Sign in to continue.",
                                 null,
                                 context.HttpContext.TraceIdentifier),
                             context.HttpContext.RequestAborted).ConfigureAwait(false);
@@ -193,7 +193,7 @@ internal static class ApiServiceCollectionExtensions
                         await context.Response.WriteAsJsonAsync(
                             new ApiErrorResponse(
                                 ApplicationErrorCodes.Forbidden,
-                                "You do not have access to this resource.",
+                                "You don't have access to this.",
                                 null,
                                 context.HttpContext.TraceIdentifier),
                             context.HttpContext.RequestAborted).ConfigureAwait(false);
@@ -246,7 +246,7 @@ internal static class ApiServiceCollectionExtensions
                 await context.HttpContext.Response.WriteAsJsonAsync(
                     new ApiErrorResponse(
                         "RATE_LIMITED",
-                        "Too many requests. Please wait a moment and try again.",
+                        "Too many requests. Try again shortly.",
                         null,
                         context.HttpContext.TraceIdentifier),
                     cancellationToken).ConfigureAwait(false);

@@ -89,7 +89,7 @@ public sealed class AuthenticationService : IAuthenticationService
         {
             throw new ConflictException(
                 ApplicationErrorCodes.EmailAlreadyRegistered,
-                "An account with that email address already exists.");
+                "That email already has an account.");
         }
 
         var user = User.Register(
@@ -193,4 +193,4 @@ public sealed class AuthenticationService : IAuthenticationService
 }
 
 public sealed class InvalidCredentialsException()
-    : ApplicationErrorException(ApplicationErrorCodes.InvalidCredentials, "The email address or password is incorrect.");
+    : ApplicationErrorException(ApplicationErrorCodes.InvalidCredentials, "Wrong email or password.");

@@ -62,7 +62,7 @@ internal sealed class XlsxImporter : IDataImporter
         using var document = OpenDocument(source);
 
         var workbookPart = document.WorkbookPart
-            ?? throw new DataProcessingException("This workbook contains no readable content.");
+            ?? throw new DataProcessingException("No rows found in this workbook.");
 
         var sharedStrings = ReadSharedStrings(workbookPart);
         var documents = new List<ImportedDocument>();
@@ -100,7 +100,7 @@ internal sealed class XlsxImporter : IDataImporter
 
         if (documents.Count == 0)
         {
-            throw new DataProcessingException("No data rows were found in this workbook.");
+            throw new DataProcessingException("No rows found in this workbook.");
         }
 
         return new ImportedData(DatasetContentKind.Records, documents, totalRows)
@@ -118,7 +118,7 @@ internal sealed class XlsxImporter : IDataImporter
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             throw new DataProcessingException(
-                "This workbook could not be opened. It may be corrupt or password-protected.");
+                "Couldn't open this workbook. It may be damaged or password-protected.");
         }
     }
 

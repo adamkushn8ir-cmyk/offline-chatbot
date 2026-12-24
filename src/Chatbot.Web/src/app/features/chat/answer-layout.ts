@@ -17,7 +17,8 @@ export interface AnswerLayout {
 }
 
 const ROW = /^- Row (\d+): (.+)$/;
-const FIGURE = /[£$€]?\d[\d,]*(?:\.\d+)?%?/;
+/** The figure follows the column's name, which may hold digits of its own: "Total Q1 sales: 500". */
+const FIGURE = /(?<=^|: )-?[^\s\d]{0,3}\d[\d,]*(?:\.\d+)?/;
 
 /** "Date: 2026-01-04; Amount: 84.21" as pairs, or null when it is not written that way. */
 function pairs(text: string): [string, string][] | null {
@@ -44,6 +45,7 @@ function pairs(text: string): [string, string][] | null {
  */
 export function layOutAnswer(content: string): AnswerLayout | null {
   const prose: string[] = [];
+  const rest: string[] = [];
   const rows: AnswerRow[] = [];
   let columns: string[] = [];
 
@@ -51,7 +53,8 @@ export function layOutAnswer(content: string): AnswerLayout | null {
     const match = ROW.exec(line);
 
     if (match === null) {
-      prose.push(line);
+      // What follows the rows is about the rows, so it is read straight after them.
+      (rows.length === 0 ? prose : rest).push(line);
       continue;
     }
 
@@ -85,7 +88,7 @@ export function layOutAnswer(content: string): AnswerLayout | null {
     before: lead.slice(0, start),
     figure,
     after: lead.slice(start + figure.length),
-    text: prose.slice(1).join('\n').trim(),
+    text: [...rest, ...prose.slice(1)].filter((line) => line.trim().length > 0).join('\n'),
     columns,
     rows,
   };

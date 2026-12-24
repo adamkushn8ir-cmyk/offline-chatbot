@@ -78,7 +78,7 @@ export class SignInPage {
     } catch (error) {
       const apiError = error instanceof ApiError ? error : null;
 
-      this.error.set(apiError?.message ?? 'Something went wrong. Please try again.');
+      this.error.set(apiError?.message ?? 'Something went wrong. Try again.');
       this.fieldErrors.set(apiError?.fieldErrors ?? {});
     } finally {
       this.submitting.set(false);

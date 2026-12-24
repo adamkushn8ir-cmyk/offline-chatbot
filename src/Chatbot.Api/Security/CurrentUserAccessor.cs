@@ -46,5 +46,5 @@ internal sealed class CurrentUserAccessor : ICurrentUserAccessor
     }
 
     public Guid RequireUserId() =>
-        UserId ?? throw new UnauthenticatedException("You must sign in to perform this action.");
+        UserId ?? throw new UnauthenticatedException("Sign in to continue.");
 }

@@ -67,7 +67,7 @@ export function toApiError(error: unknown): ApiError {
   }
 
   if (!(error instanceof HttpErrorResponse)) {
-    return new ApiError('UNEXPECTED_ERROR', 'Something went wrong. Please try again.', 0, null, null);
+    return new ApiError('UNEXPECTED_ERROR', 'Something went wrong. Try again.', 0, null, null);
   }
 
   if (isApiErrorResponse(error.error)) {
@@ -83,7 +83,7 @@ export function toApiError(error: unknown): ApiError {
   if (error.status === 0) {
     return new ApiError(
       'NETWORK_UNAVAILABLE',
-      'Cannot reach the server. Check that it is running, then try again.',
+      'Can’t reach the server.',
       0,
       null,
       null,
@@ -93,7 +93,7 @@ export function toApiError(error: unknown): ApiError {
   if (error.status === 429) {
     return new ApiError(
       'RATE_LIMITED',
-      'Too many requests. Please wait a moment and try again.',
+      'Too many requests. Try again shortly.',
       429,
       null,
       null,
@@ -103,7 +103,7 @@ export function toApiError(error: unknown): ApiError {
   if (error.status >= 500) {
     return new ApiError(
       'UNEXPECTED_ERROR',
-      'The server ran into a problem. Please try again.',
+      'Something went wrong. Try again.',
       error.status,
       null,
       null,
@@ -112,7 +112,7 @@ export function toApiError(error: unknown): ApiError {
 
   return new ApiError(
     'UNEXPECTED_ERROR',
-    'Something went wrong. Please try again.',
+    'Something went wrong. Try again.',
     error.status,
     null,
     null,

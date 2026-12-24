@@ -34,7 +34,7 @@ public sealed class DatasetCalculator : IDatasetCalculator
 
     private const int MaximumCitations = 20;
 
-    private const int MaximumListedRows = 10;
+    private const int MaximumListedRows = MaximumCitations;
 
     private static readonly HashSet<string> MoneyLabels = new(StringComparer.Ordinal)
     {
@@ -174,7 +174,7 @@ public sealed class DatasetCalculator : IDatasetCalculator
         }
 
         return kind == CalculationKind.Count
-            ? Describe(dataset, table, selection, selection.Rows, [CountSentence(dataset, selection)])
+            ? Describe(dataset, table, selection, selection.Rows, CountSentence(selection))
             : Compute(kind, request.IsSpending, dataset, table, selection, target!.Value);
     }
 
@@ -246,7 +246,7 @@ public sealed class DatasetCalculator : IDatasetCalculator
 
         if (summaries > 0)
         {
-            notes.Add($"{Plural(summaries, "row")} already holding a total {(summaries == 1 ? "was" : "were")} left out, so nothing is counted twice.");
+            notes.Add($"Left out: {Plural(summaries, "total row")}");
         }
 
         var nameTerms = TermVariants.SetOf(
@@ -276,7 +276,7 @@ public sealed class DatasetCalculator : IDatasetCalculator
             if (Enumerable.Range(0, table.Rows.Count).Any(row => table.RowContains(row, forms)))
             {
                 rows = [.. rows.Where(row => table.RowContains(row, forms))];
-                filters.Add($"mentioning \"{term}\"");
+                filters.Add($"\"{term}\"");
                 continue;
             }
 
@@ -298,7 +298,7 @@ public sealed class DatasetCalculator : IDatasetCalculator
             }
 
             rows = [.. rows.Where(row => table.RowContains(row, related))];
-            filters.Add($"mentioning {string.Join(" or ", related.Select(word => $"\"{word}\""))} (taken to mean \"{term}\")");
+            filters.Add($"{string.Join(" or ", WithoutVariants(related).Select(word => $"\"{word}\""))} (for \"{term}\")");
         }
 
         return new Selection(rows, filters, notes);
@@ -338,18 +338,18 @@ public sealed class DatasetCalculator : IDatasetCalculator
             request.Year?.ToString(CultureInfo.InvariantCulture),
         }.Where(part => part is not null));
 
-        filters.Add($"dated {period}");
+        filters.Add(period);
 
         if (undated > 0)
         {
-            notes.Add($"{Plural(undated, "row")} with no readable date {(undated == 1 ? "was" : "were")} left out.");
+            notes.Add($"Left out: {Plural(undated, "row")} with no readable date");
         }
 
         var years = rows.Select(row => values[row]!.Value.Year).Distinct().Order().ToList();
 
         if (request.Year is null && years.Count > 1)
         {
-            notes.Add($"This covers {string.Join(", ", years.Select(year => year.ToString(CultureInfo.InvariantCulture)))}. Add a year to the question to narrow it.");
+            notes.Add($"Covers {string.Join(", ", years.Select(year => year.ToString(CultureInfo.InvariantCulture)))}");
         }
 
         return true;
@@ -389,7 +389,7 @@ public sealed class DatasetCalculator : IDatasetCalculator
 
         if (unreadable > 0)
         {
-            selection.Notes.Add($"{Plural(unreadable, "row")} with no readable {column} {(unreadable == 1 ? "was" : "were")} left out.");
+            selection.Notes.Add($"Left out: {Plural(unreadable, "row")} with no readable {column}");
         }
 
         if (isSpending && readable.Exists(entry => entry.Value < 0))
@@ -401,53 +401,53 @@ public sealed class DatasetCalculator : IDatasetCalculator
 
             if (incoming > 0)
             {
-                selection.Notes.Add($"{Plural(incoming, "row")} of money coming in {(incoming == 1 ? "was" : "were")} left out.");
+                selection.Notes.Add($"Left out: {Plural(incoming, "row")} of money coming in");
             }
         }
 
         var symbol = currencies.Single();
         var places = readable.Max(entry => (int)entry.Value.Scale);
-        var source = $"{Plural(readable.Count, "row")} in {dataset.Name}";
+        var source = $"from {Plural(readable.Count, "row")}";
 
         switch (kind)
         {
             case CalculationKind.Sum:
                 return Describe(dataset, table, selection, [.. readable.Select(entry => entry.Row)],
-                    [$"The total {column} is {Format(readable.Sum(entry => entry.Value), places, symbol)}, from {source}."]);
+                    $"Total {column}: {Format(readable.Sum(entry => entry.Value), places, symbol)} {source}");
 
             case CalculationKind.Average:
                 return Describe(dataset, table, selection, [.. readable.Select(entry => entry.Row)],
-                    [$"The average {column} is {Format(readable.Average(entry => entry.Value), Math.Max(places, 2), symbol)}, from {source}."]);
+                    $"Average {column}: {Format(readable.Average(entry => entry.Value), Math.Max(places, 2), symbol)} {source}");
 
             default:
                 var best = kind == CalculationKind.Highest
                     ? readable.Max(entry => entry.Value)
                     : readable.Min(entry => entry.Value);
                 var winners = readable.Where(entry => entry.Value == best).Select(entry => entry.Row).ToList();
-                var superlative = kind == CalculationKind.Highest ? "highest" : "lowest";
-                var tie = winners.Count > 1 ? $" {winners.Count} rows share it." : string.Empty;
+                var superlative = kind == CalculationKind.Highest ? "Highest" : "Lowest";
+                var tie = winners.Count > 1 ? $", {winners.Count} tied" : string.Empty;
 
                 return Describe(dataset, table, selection, winners,
-                    [$"The {superlative} {column} is {Format(best, places, symbol)}, out of {source}.{tie}"]);
+                    $"{superlative} {column}: {Format(best, places, symbol)} {source}{tie}");
         }
     }
 
-    private static string CountSentence(Dataset dataset, Selection selection) =>
-        $"There {(selection.Rows.Count == 1 ? "is" : "are")} {Plural(selection.Rows.Count, "matching row")} in {dataset.Name}.";
+    private static string CountSentence(Selection selection) =>
+        Plural(selection.Rows.Count, "matching row");
 
     private static DatasetCalculation Describe(
         Dataset dataset,
         RowTable table,
         Selection selection,
         List<int> evidence,
-        IEnumerable<string> opening)
+        string opening)
     {
         var builder = new StringBuilder();
-        builder.AppendJoin(' ', opening).AppendLine().AppendLine();
+        builder.AppendLine(opening).AppendLine();
 
-        builder.Append("Rows counted: ")
-            .Append(selection.Filters.Count == 0 ? "every row in the file" : "those " + string.Join(", and ", selection.Filters))
-            .AppendLine(".");
+        builder.Append("Counted: ")
+            .Append(selection.Filters.Count == 0 ? "every row" : string.Join(", ", selection.Filters))
+            .AppendLine();
 
         foreach (var note in selection.Notes)
         {
@@ -466,9 +466,7 @@ public sealed class DatasetCalculator : IDatasetCalculator
 
         if (evidence.Count > MaximumListedRows)
         {
-            builder.Append("- and ")
-                .Append((evidence.Count - MaximumListedRows).ToString("N0", CultureInfo.InvariantCulture))
-                .AppendLine(" more.");
+            builder.AppendLine($"{Plural(evidence.Count - MaximumListedRows, "more row")} not shown");
         }
 
         return new DatasetCalculation(
@@ -498,6 +496,22 @@ public sealed class DatasetCalculator : IDatasetCalculator
     {
         var magnitude = Math.Abs(value).ToString("N" + places.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
         return (value < 0 ? "-" : string.Empty) + symbol + magnitude;
+    }
+
+    /// <summary>One word for each meaning, so "utility" is not listed beside "utilities".</summary>
+    private static List<string> WithoutVariants(IEnumerable<string> words)
+    {
+        var kept = new List<string>();
+
+        foreach (var word in words)
+        {
+            if (!kept.Exists(other => TermVariants.Of(other).Intersect(TermVariants.Of(word), StringComparer.Ordinal).Any()))
+            {
+                kept.Add(word);
+            }
+        }
+
+        return kept;
     }
 
     private static string Plural(int count, string noun) =>

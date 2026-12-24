@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { layOutAnswer } from './answer-layout';
 
 const total = [
-  'The total Amount is 106.96, from 2 rows in Household expenses.',
+  'Total Amount: 106.96 from 2 rows',
   '',
-  'Rows counted: those dated January, and mentioning "groceries".',
+  'Counted: January, "groceries"',
   '',
   '- Row 1: Date: 2026-01-04; Merchant: Hill Street Grocer; Amount: 84.21',
   '- Row 5: Date: 2026-01-19; Merchant: Corner Market; Amount: 22.75',
@@ -20,13 +20,24 @@ describe('layOutAnswer', () => {
       { number: '5', cells: ['2026-01-19', 'Corner Market', '22.75'] },
     ]);
     expect(layout?.figure).toBe('106.96');
-    expect(layout?.text).toBe('Rows counted: those dated January, and mentioning "groceries".');
+    expect(layout?.text).toBe('Counted: January, "groceries"');
   });
 
   it('loses no words of the opening line', () => {
     const layout = layOutAnswer(total);
 
     expect(`${layout?.before}${layout?.figure}${layout?.after}`).toBe(total.split('\n')[0]);
+  });
+
+  it('marks the figure, not a number in the column name', () => {
+    expect(layOutAnswer('Total Q1 sales: -£1,500.50 from 1 row\n- Row 1: Q1 sales: -1500.50')?.figure).toBe('-£1,500.50');
+    expect(layOutAnswer('4 matching rows\n- Row 1: Session: Run')?.figure).toBe('4');
+  });
+
+  it('says how many rows are missing straight after the rows', () => {
+    expect(layOutAnswer('Total A: 9 from 2 rows\n\nCounted: every row\n\n- Row 1: A: 4\n1 more row not shown')?.text).toBe(
+      '1 more row not shown\nCounted: every row',
+    );
   });
 
   it('leaves an ordinary answer alone', () => {

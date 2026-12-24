@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AuthStore } from '../../../core/auth/auth.store';
-import { DatasetStore } from '../../../core/datasets/dataset.store';
 import { SystemStore } from '../../../core/system/system.store';
 
 /**
@@ -20,7 +19,6 @@ import { SystemStore } from '../../../core/system/system.store';
 export class SettingsPage {
   private readonly auth = inject(AuthStore);
   private readonly system = inject(SystemStore);
-  private readonly datasets = inject(DatasetStore);
 
   protected readonly user = this.auth.user;
   protected readonly isOnline = this.system.isOnline;
@@ -35,22 +33,16 @@ export class SettingsPage {
 
   protected readonly maxMessageLength = this.system.maxMessageLength;
 
-  protected readonly datasetCount = computed(() => this.datasets.datasets().length);
-
-  protected readonly chunkCount = computed(() =>
-    this.datasets.datasets().reduce((total, dataset) => total + dataset.chunkCount, 0),
-  );
-
   protected readonly connectionSummary = computed(() => {
     if (this.isOnline()) {
-      return 'Connected. Answers can use the online model as well as your imported data.';
+      return 'Online. The parts of your files that match a question are sent to the AI provider.';
     }
 
     if (this.isOfflineByConfiguration()) {
-      return 'No online AI provider is configured on the server. This is a normal configuration: your imported data remains fully searchable.';
+      return 'Offline. No AI provider set up.';
     }
 
-    return 'No connection. Your imported data remains fully searchable and nothing is queued or lost.';
+    return 'Offline. No connection.';
   });
 
   protected async refresh(): Promise<void> {

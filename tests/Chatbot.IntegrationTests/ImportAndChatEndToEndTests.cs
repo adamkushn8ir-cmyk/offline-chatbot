@@ -69,7 +69,7 @@ public sealed class ImportAndChatEndToEndTests
         var datasetId = await DatasetIsolationEndToEndTests.UploadAndWaitAsync(user, "february.csv", csv.ToString());
         var answer = await DatasetIsolationEndToEndTests.AskAsync(user, "What did I spend on groceries?", datasetId);
 
-        Assert.StartsWith("The total Amount is 287.00, from 28 rows", answer.Content, StringComparison.Ordinal);
+        Assert.StartsWith("Total Amount: 287.00 from 28 rows", answer.Content, StringComparison.Ordinal);
         Assert.Equal("ImportedData", answer.Origin);
         Assert.NotEmpty(answer.Citations);
         Assert.All(answer.Citations, citation => Assert.Contains("Groceries", citation.Excerpt, StringComparison.Ordinal));

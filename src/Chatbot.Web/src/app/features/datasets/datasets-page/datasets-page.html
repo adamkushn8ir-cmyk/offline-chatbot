@@ -2,7 +2,7 @@
   <header class="page__header">
     <h1>Your data</h1>
     <p class="muted">
-      Everything you import stays on this server and is only ever searched for your own questions.
+      Kept on this server. When online, the parts that match a question are sent to the AI provider.
     </p>
   </header>
 
@@ -14,21 +14,15 @@
       <input
         class="field__control"
         id="file"
+        #fileInput
         type="file"
         [attr.accept]="acceptAttribute()"
         (change)="onFileSelected($event)"
       />
       <span class="muted upload__hint">
-        {{ supportedExtensions().join(', ') }} — up to {{ maxUploadSizeLabel() }}
+        Up to {{ maxUploadSizeLabel() }} · {{ supportedExtensions().join(', ') }}
       </span>
     </div>
-
-    @if (selectedFile(); as file) {
-      <p class="upload__selected">
-        <strong>{{ file.name }}</strong>
-        <span class="muted"> · {{ formatSize(file.size) }}</span>
-      </p>
-    }
 
     <div class="upload__fields">
       <div class="field">
@@ -72,7 +66,7 @@
     @if (store.loading() && store.datasets().length === 0) {
       <p class="muted">Loading…</p>
     } @else if (store.datasets().length === 0) {
-      <p class="muted">Nothing imported yet. Add a file above to start asking questions about it.</p>
+      <p class="muted">Nothing yet</p>
     } @else {
       <ul class="datasets__list">
         @for (dataset of store.datasets(); track dataset.id) {
@@ -102,7 +96,7 @@
               <p class="muted dataset__facts">
                 {{ dataset.originalFileName }} · {{ formatSize(dataset.fileSizeBytes) }}
                 @if (dataset.processingStatus === 'Ready') {
-                  · {{ dataset.recordCount }} records · {{ dataset.chunkCount }} searchable chunks
+                  · {{ dataset.recordCount }} records
                 }
               </p>
 

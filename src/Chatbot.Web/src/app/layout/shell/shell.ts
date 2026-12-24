@@ -61,7 +61,7 @@ export class Shell {
   protected async deleteConversation(conversationId: string, event: Event): Promise<void> {
     event.stopPropagation();
 
-    if (!confirm('Delete this conversation? Its messages cannot be recovered.')) {
+    if (!confirm('Delete this conversation? This can’t be undone.')) {
       return;
     }
 

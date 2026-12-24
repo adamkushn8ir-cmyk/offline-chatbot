@@ -271,7 +271,22 @@ configured as a build error.
 
 ---
 
-## 6. Out of scope
+## 6. What leaves the server
+
+Offline, nothing does. Importing, indexing, searching and working out figures are always local.
+
+When an online AI provider is configured and reachable, each question sends it:
+
+- the question itself
+- the passages or worked-out rows that matched it, never the whole file
+- the recent messages in that conversation
+
+To keep everything on the server, leave `ANTHROPIC_API_KEY` empty. The app says this where files are
+imported, when an account is created, and in Settings while online.
+
+---
+
+## 7. Out of scope
 
 Stated plainly rather than left implied:
 
@@ -289,7 +304,7 @@ Stated plainly rather than left implied:
 
 ---
 
-## 7. Reporting
+## 8. Reporting
 
 This is a demonstration application. If you find a vulnerability, open an issue describing the
 impact — but do not include real personal data in the report.

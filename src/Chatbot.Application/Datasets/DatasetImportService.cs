@@ -94,7 +94,7 @@ public sealed class DatasetImportService : IDatasetImportService
         {
             throw new UploadRejectedException(
                 ApplicationErrorCodes.UnsupportedFileType,
-                $"Files of type '{extension}' are not supported.");
+                $"'{extension}' files aren't supported.");
         }
 
         var contentHash = await ComputeHashAsync(request.Content, cancellationToken).ConfigureAwait(false);
@@ -105,7 +105,7 @@ public sealed class DatasetImportService : IDatasetImportService
             // Explicit, not silent: re-processing identical bytes would cost minutes and add nothing.
             throw new ConflictException(
                 ApplicationErrorCodes.Conflict,
-                $"This file has already been imported as '{duplicate.Name}'.");
+                $"Already imported as '{duplicate.Name}'.");
         }
 
         var now = _clock.UtcNow;

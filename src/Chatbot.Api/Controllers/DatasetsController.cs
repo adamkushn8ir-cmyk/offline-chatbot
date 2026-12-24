@@ -121,7 +121,7 @@ public sealed class DatasetsController : ControllerBase
                 StatusCodes.Status413PayloadTooLarge,
                 new ApiErrorResponse(
                     ApplicationErrorCodes.FileTooLarge,
-                    $"The file exceeds the maximum supported size of {limitInMegabytes:0.#} MB.",
+                    $"The file is over the {limitInMegabytes:0.#} MB limit.",
                     null,
                     HttpContext.TraceIdentifier));
         }

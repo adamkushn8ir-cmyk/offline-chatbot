@@ -171,7 +171,7 @@ internal sealed class ExceptionHandlingMiddleware
                 StatusCodes.Status413PayloadTooLarge,
                 new ApiErrorResponse(
                     ApplicationErrorCodes.FileTooLarge,
-                    "The upload is larger than this server accepts.",
+                    "The file is too big for this server.",
                     null,
                     traceId)),
 
@@ -187,7 +187,7 @@ internal sealed class ExceptionHandlingMiddleware
                 StatusCodes.Status500InternalServerError,
                 new ApiErrorResponse(
                     ApplicationErrorCodes.Unexpected,
-                    "Something went wrong. The problem has been logged.",
+                    "Something went wrong. Try again.",
                     null,
                     traceId)),
         };

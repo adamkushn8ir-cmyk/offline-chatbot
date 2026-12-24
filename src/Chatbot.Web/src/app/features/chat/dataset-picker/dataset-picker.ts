@@ -30,8 +30,7 @@ import { DatasetStore } from '../../../core/datasets/dataset.store';
 
       @if (store.queryable().length === 0) {
         <p class="muted picker__empty">
-          No data imported yet.
-          <a routerLink="/datasets">Import a file</a> to ask questions about it.
+          No files yet. <a routerLink="/datasets">Import one</a>
         </p>
       } @else {
         <label class="picker__toggle">
@@ -54,22 +53,15 @@ import { DatasetStore } from '../../../core/datasets/dataset.store';
                   (change)="store.toggleSelection(dataset.id)"
                 />
                 <span class="picker__name">{{ dataset.name }}</span>
-                <span class="picker__count muted">{{ dataset.chunkCount }}</span>
               </label>
             </li>
           }
         </ul>
       }
 
-      <p class="picker__note muted">
-        @if (!store.useMyData()) {
-          Your data will not be searched — answers will come from general knowledge.
-        } @else if (store.hasSelection()) {
-          Only the ticked files will be searched, with sources shown.
-        } @else {
-          Nothing ticked — each question is matched to whichever of your files it is about.
-        }
-      </p>
+      @if (store.queryable().length > 0 && store.useMyData() && !store.hasSelection()) {
+        <p class="picker__note muted">None ticked: the app picks</p>
+      }
     </section>
   `,
   styles: `
@@ -143,11 +135,6 @@ import { DatasetStore } from '../../../core/datasets/dataset.store';
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-
-    .picker__count {
-      font-size: 0.75rem;
-      font-family: var(--font-mono);
     }
   `,
 })

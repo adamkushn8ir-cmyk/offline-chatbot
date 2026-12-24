@@ -107,7 +107,7 @@ public sealed class DataProcessingService : IDataProcessingService
             // The user sees a short reason; the details stay in the log.
             var reason = ex is ApplicationErrorException known
                 ? known.Message
-                : "The file could not be processed. It may be corrupt or in an unexpected format.";
+                : "Couldn't read this file.";
 
             _logger.LogError(ex, "Processing failed for dataset {DatasetId}.", dataset.Id);
 
@@ -127,7 +127,7 @@ public sealed class DataProcessingService : IDataProcessingService
         await _ingestion.ClearAsync(dataset.Id, cancellationToken).ConfigureAwait(false);
 
         await using var staged = await _staging.OpenAsync(dataset.Id, cancellationToken).ConfigureAwait(false)
-            ?? throw new DataProcessingException("The uploaded file is no longer available. Please import it again.");
+            ?? throw new DataProcessingException("The upload was lost. Import it again.");
 
         var extension = Path.GetExtension(dataset.OriginalFileName).ToLowerInvariant();
         var importer = _importers.Resolve(extension)
@@ -137,7 +137,7 @@ public sealed class DataProcessingService : IDataProcessingService
 
         if (imported.Documents.Count == 0)
         {
-            throw new DataProcessingException("No readable content was found in the file.");
+            throw new DataProcessingException("No text found in this file.");
         }
 
         foreach (var warning in imported.Warnings)
@@ -178,8 +178,7 @@ public sealed class DataProcessingService : IDataProcessingService
             if (totalChunks + drafts.Count > _importOptions.MaxChunksPerDataset)
             {
                 throw new DataProcessingException(
-                    $"This file produces more than the {_importOptions.MaxChunksPerDataset:N0} chunk limit for a single dataset. " +
-                    "Please split it into smaller files.");
+                    "This file is too big. Split it into smaller ones.");
             }
 
             totalChunks += await EmbedAndStoreAsync(dataset.Id, document.Id, drafts, profile, cancellationToken)
@@ -188,7 +187,7 @@ public sealed class DataProcessingService : IDataProcessingService
 
         if (totalChunks == 0)
         {
-            throw new DataProcessingException("The file was read successfully but contained no usable text.");
+            throw new DataProcessingException("No text found in this file.");
         }
 
         ApplyProfile(dataset, profile);
@@ -233,7 +232,7 @@ public sealed class DataProcessingService : IDataProcessingService
 
             if (vectors.Count != chunks.Count)
             {
-                throw new DataProcessingException("The embedding step returned an unexpected number of vectors.");
+                throw new DataProcessingException("Couldn't index this file. Import it again.");
             }
 
             for (var i = 0; i < chunks.Count; i++)

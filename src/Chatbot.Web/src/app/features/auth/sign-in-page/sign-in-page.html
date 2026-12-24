@@ -2,10 +2,12 @@
   <section class="card panel">
     <header class="panel__header">
       <h1>{{ registering() ? 'Create an account' : 'Sign in' }}</h1>
-      <p class="muted">
-        Your data stays on this server. Nothing is shared with anyone else, and the application
-        keeps working when you are offline.
-      </p>
+      @if (registering()) {
+        <p class="muted">
+          Files are kept on this server. When online, the parts that match a question are sent to the
+          AI provider.
+        </p>
+      }
     </header>
 
     @if (error(); as message) {
@@ -60,7 +62,7 @@
         />
         @if (registering()) {
           <span class="muted field__hint">
-            At least {{ minimumPasswordLength }} characters. Length matters far more than symbols.
+            At least {{ minimumPasswordLength }} characters
           </span>
         }
         @for (message of errorsFor('password'); track message) {

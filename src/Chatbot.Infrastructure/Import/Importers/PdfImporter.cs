@@ -79,8 +79,7 @@ internal sealed class PdfImporter : IDataImporter
         if (segments.Count == 0)
         {
             throw new DataProcessingException(
-                "No text could be extracted from this PDF. If it is a scan, it needs to be converted to a " +
-                "text-based PDF before importing.");
+                "No text found in this PDF. If it's a scan, convert it to text first.");
         }
 
         return new ImportedData(
@@ -104,7 +103,7 @@ internal sealed class PdfImporter : IDataImporter
         {
             // Includes encrypted PDFs, which are a common and specifically fixable case.
             throw new DataProcessingException(
-                "This PDF could not be opened. It may be corrupt or password-protected.");
+                "Couldn't open this PDF. It may be damaged or password-protected.");
         }
     }
 }

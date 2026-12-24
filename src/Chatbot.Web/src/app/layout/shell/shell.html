@@ -25,7 +25,7 @@
       <h2 class="sidebar__heading">Recent</h2>
 
       @if (chat.conversations().length === 0) {
-        <p class="muted sidebar__empty">No conversations yet.</p>
+        <p class="muted sidebar__empty">None yet</p>
       } @else {
         <ul class="sidebar__list">
           @for (conversation of chat.conversations(); track conversation.id) {

@@ -31,10 +31,6 @@ internal sealed class ExtractiveOfflineChatProvider : IOfflineChatProvider
     /// <summary>A related word is a reason to show a passage, but a weaker one than the word itself.</summary>
     private const double RelatedWordWeight = 0.6;
 
-    private const string NoLocalModelNotice =
-        "I'm offline right now, and no local AI model is configured, so I can't compose an answer " +
-        "or look anything up online.";
-
     public string Name => "local/extractive-v1";
 
     /// <summary>Always true: this is the guaranteed floor beneath every other provider.</summary>
@@ -48,9 +44,7 @@ internal sealed class ExtractiveOfflineChatProvider : IOfflineChatProvider
         if (string.IsNullOrWhiteSpace(request.GroundingContext))
         {
             return Task.FromResult(new ChatResponse(
-                $"{NoLocalModelNotice}\n\n" +
-                "I can still search your imported data. Select a dataset and ask about what it contains, " +
-                "and I'll show you the passages that match.",
+                "Offline, I can only answer from your files.",
                 Name));
         }
 
@@ -58,8 +52,7 @@ internal sealed class ExtractiveOfflineChatProvider : IOfflineChatProvider
         if (passages.Count == 0)
         {
             return Task.FromResult(new ChatResponse(
-                $"{NoLocalModelNotice}\n\n" +
-                "I searched your selected data and found nothing that matches this question.",
+                "Nothing in your files matches.",
                 Name)
             {
                 IsStrictlyGrounded = true,
@@ -67,17 +60,17 @@ internal sealed class ExtractiveOfflineChatProvider : IOfflineChatProvider
         }
 
         var builder = new StringBuilder();
-        builder.Append("I'm offline, so rather than composing an answer I've pulled the ")
-            .Append(passages.Count == 1 ? "passage" : "most relevant passages")
-            .AppendLine(" from your data:")
-            .AppendLine();
+
+        // With several, say they are only the closest: a passage on its own can read as the answer.
+        if (passages.Count > 1)
+        {
+            builder.AppendLine("Closest passages:").AppendLine();
+        }
 
         foreach (var passage in passages)
         {
             builder.AppendLine(passage).AppendLine();
         }
-
-        builder.Append("These are exact excerpts from your imported data. The sources are listed below.");
 
         return Task.FromResult(new ChatResponse(builder.ToString().TrimEnd(), Name)
         {

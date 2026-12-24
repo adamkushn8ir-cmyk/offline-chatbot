@@ -148,11 +148,11 @@ export class ChatPage {
 
     switch (routing.reason) {
       case 'Matched':
-        return `Matched to ${formatNames(searched.map((candidate) => candidate.datasetName))}`;
+        return `Searched ${formatNames(searched.map((candidate) => candidate.datasetName))}`;
       case 'NoRelevantDataset':
-        return `Checked ${routing.considered.length === 1 ? 'your file' : `all ${routing.considered.length} of your files`} — none looked relevant`;
+        return routing.considered.length === 1 ? 'Your file doesn’t match' : `None of your ${routing.considered.length} files match`;
       case 'NoDatasetsAvailable':
-        return 'No imported data to search';
+        return 'No files imported';
       case 'UserSelected':
       case 'GeneralRequested':
         // Nothing to explain: the user made this choice themselves and can see it in the picker.

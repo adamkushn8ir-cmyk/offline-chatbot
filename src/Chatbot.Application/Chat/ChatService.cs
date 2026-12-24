@@ -209,7 +209,7 @@ public sealed class ChatService : IChatService
             {
                 _logger.LogError(fallbackException, "Local provider also failed; no provider could answer.");
                 throw new ChatGenerationException(
-                    "No AI provider could answer right now. Please try again in a moment.",
+                    "Couldn't answer. Try again.",
                     fallbackException);
             }
         }

@@ -53,13 +53,13 @@ export class ConnectionBadge {
    */
   protected readonly detail = computed(() => {
     if (this.isOnline()) {
-      return 'Connected. Answers can use the online model as well as your imported data.';
+      return 'AI provider connected';
     }
 
     if (this.system.isOfflineByConfiguration()) {
-      return 'No online AI provider is configured. Your imported data is still fully searchable.';
+      return 'No AI provider set up';
     }
 
-    return 'No connection. Your imported data is still fully searchable.';
+    return 'No connection';
   });
 }

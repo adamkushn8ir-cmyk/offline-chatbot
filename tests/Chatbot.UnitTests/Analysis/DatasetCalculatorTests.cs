@@ -17,23 +17,23 @@ public sealed class DatasetCalculatorTests
     private static readonly Guid UserId = Guid.Parse("0195a000-0000-7000-8000-00000000a11c");
 
     [Theory]
-    [InlineData("What did I spend on groceries?", "The total Amount is 106.96, from 2 rows")]
-    [InlineData("How much did I spend in total?", "The total Amount is 412.90, from 8 rows")]
-    [InlineData("What did I spend on groceries in January?", "The total Amount is 106.96, from 2 rows")]
-    [InlineData("How much was the January electricity bill?", "The total Amount is 143.55, from 1 row")]
-    [InlineData("What is the average amount for transport?", "The average Amount is 33.45, from 2 rows")]
-    [InlineData("What was my most expensive purchase?", "The highest Amount is 143.55, out of 8 rows")]
-    [InlineData("What was the highest amount?", "The highest Amount is 143.55, out of 8 rows")]
-    [InlineData("What was the lowest amount in January 2026?", "The lowest Amount is 2.90, out of 8 rows")]
-    [InlineData("How many utilities rows are there?", "There are 2 matching rows")]
+    [InlineData("What did I spend on groceries?", "Total Amount: 106.96 from 2 rows")]
+    [InlineData("How much did I spend in total?", "Total Amount: 412.90 from 8 rows")]
+    [InlineData("What did I spend on groceries in January?", "Total Amount: 106.96 from 2 rows")]
+    [InlineData("How much was the January electricity bill?", "Total Amount: 143.55 from 1 row")]
+    [InlineData("What is the average amount for transport?", "Average Amount: 33.45 from 2 rows")]
+    [InlineData("What was my most expensive purchase?", "Highest Amount: 143.55 from 8 rows")]
+    [InlineData("What was the highest amount?", "Highest Amount: 143.55 from 8 rows")]
+    [InlineData("What was the lowest amount in January 2026?", "Lowest Amount: 2.90 from 8 rows")]
+    [InlineData("How many utilities rows are there?", "2 matching rows")]
     public async Task Expenses(string question, string? expected) =>
         await AssertAnswerAsync(RoutingCorpus.ExpensesName, RoutingCorpus.ExpensesCsv, question, expected);
 
     [Theory]
-    [InlineData("How far did I run in January?", "The total DistanceKm is 32.1, from 4 rows")]
-    [InlineData("How many kilometres did I cycle?", "The total DistanceKm is 28.4, from 1 row")]
-    [InlineData("How many runs did I do in January?", "There are 4 matching rows")]
-    [InlineData("What was the average distance of my runs?", "The average DistanceKm is 8.03, from 4 rows")]
+    [InlineData("How far did I run in January?", "Total DistanceKm: 32.1 from 4 rows")]
+    [InlineData("How many kilometres did I cycle?", "Total DistanceKm: 28.4 from 1 row")]
+    [InlineData("How many runs did I do in January?", "4 matching rows")]
+    [InlineData("What was the average distance of my runs?", "Average DistanceKm: 8.03 from 4 rows")]
     // Longest by time or by distance? The file has both, so neither is guessed.
     [InlineData("What was my longest run?", null)]
     public async Task Workouts(string question, string? expected) =>
@@ -45,8 +45,8 @@ public sealed class DatasetCalculatorTests
         var calculation = await AskAsync(RoutingCorpus.BooksName, RoutingCorpus.BooksCsv, "Which book did I rate highest?");
 
         Assert.NotNull(calculation);
-        Assert.Contains("The highest Rating is 5", calculation.Answer, StringComparison.Ordinal);
-        Assert.Contains("3 rows share it", calculation.Answer, StringComparison.Ordinal);
+        Assert.Contains("Highest Rating: 5", calculation.Answer, StringComparison.Ordinal);
+        Assert.Contains("3 tied", calculation.Answer, StringComparison.Ordinal);
         Assert.Equal([1, 2, 5], calculation.Citations.Select(citation => citation.RowNumber!.Value));
     }
 
@@ -58,7 +58,7 @@ public sealed class DatasetCalculatorTests
         Assert.NotNull(calculation);
 
         // The file never says "energy", so the reader is told what was counted in its place.
-        Assert.Contains("taken to mean \"energy\"", calculation.Answer, StringComparison.Ordinal);
+        Assert.Contains("(for \"energy\")", calculation.Answer, StringComparison.Ordinal);
         Assert.Contains("191.65", calculation.Answer, StringComparison.Ordinal);
     }
 
@@ -87,8 +87,8 @@ public sealed class DatasetCalculatorTests
         var calculation = await AskAsync("Budget", csv, "What is the total amount?");
 
         Assert.NotNull(calculation);
-        Assert.Contains("The total Amount is 1,000, from 2 rows", calculation.Answer, StringComparison.Ordinal);
-        Assert.Contains("already holding a total", calculation.Answer, StringComparison.Ordinal);
+        Assert.Contains("Total Amount: 1,000 from 2 rows", calculation.Answer, StringComparison.Ordinal);
+        Assert.Contains("Left out: 1 total row", calculation.Answer, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -104,8 +104,8 @@ public sealed class DatasetCalculatorTests
         var calculation = await AskAsync("Bank", csv, "How much did I spend in January?");
 
         Assert.NotNull(calculation);
-        Assert.Contains("The total Amount is 950.50, from 2 rows", calculation.Answer, StringComparison.Ordinal);
-        Assert.Contains("money coming in was left out", calculation.Answer, StringComparison.Ordinal);
+        Assert.Contains("Total Amount: 950.50 from 2 rows", calculation.Answer, StringComparison.Ordinal);
+        Assert.Contains("Left out: 1 row of money coming in", calculation.Answer, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -148,8 +148,8 @@ public sealed class DatasetCalculatorTests
         var calculation = await AskAsync("Shop", "Item,Amount\n" + rows + "Item 20,unknown\n", "What is the total amount?");
 
         Assert.NotNull(calculation);
-        Assert.Contains("The total Amount is 19, from 19 rows", calculation.Answer, StringComparison.Ordinal);
-        Assert.Contains("1 row with no readable Amount was left out", calculation.Answer, StringComparison.Ordinal);
+        Assert.Contains("Total Amount: 19 from 19 rows", calculation.Answer, StringComparison.Ordinal);
+        Assert.Contains("Left out: 1 row with no readable Amount", calculation.Answer, StringComparison.Ordinal);
     }
 
     [Fact]

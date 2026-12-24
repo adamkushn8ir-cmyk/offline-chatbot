@@ -4,24 +4,6 @@
       @if (chat.isEmpty()) {
         <section class="empty">
           <h1 class="empty__title">{{ useMyData() ? 'Ask about your data' : 'Ask a question' }}</h1>
-          <p class="muted empty__body">
-            @if (!useMyData()) {
-              Your data is set aside for now — answers will come from general knowledge only. Turn
-              "Use my data" back on to ask about your own information.
-            } @else if (hasSelection()) {
-              Questions are answered from the files you ticked, and every answer shows the exact
-              rows or pages it came from.
-            } @else {
-              Just ask. Each question is matched to whichever of your files it is about, and every
-              answer shows the exact rows or pages it came from.
-            }
-          </p>
-          @if (!isOnline()) {
-            <p class="alert alert--info empty__offline">
-              You are offline. Your imported data is fully searchable — nothing about this
-              application needs a connection to work with your own files.
-            </p>
-          }
         </section>
       }
 
@@ -30,7 +12,7 @@
           <article class="message message--user" [class.message--failed]="message.failed === true">
             <p class="message__body">{{ message.content }}</p>
             @if (message.failed === true) {
-              <p class="message__failure">This message was not answered.</p>
+              <p class="message__failure">Not answered</p>
             }
           </article>
         } @else {
@@ -38,13 +20,11 @@
             <header class="message__meta">
               <span
                 class="message__origin"
+                [title]="message.modelUsed ?? ''"
                 [class.message__origin--grounded]="!isUngrounded(message.origin)"
               >
                 {{ describeOrigin(message.origin, message.mode) }}
               </span>
-              @if (message.modelUsed) {
-                <span class="muted message__model">{{ message.modelUsed }}</span>
-              }
             </header>
 
             @if (layOut(message.content); as answer) {
@@ -76,15 +56,17 @@
               @if (answer.text) {
                 <p class="message__body muted answer__note">{{ answer.text }}</p>
               }
+              @if (message.citations[0]; as source) {
+                <p class="muted answer__note">From {{ source.datasetName }} ({{ source.sourceFile }})</p>
+              }
             } @else {
               <p class="message__body">{{ message.content }}</p>
+              <app-citation-list [citations]="message.citations" />
             }
 
-            @if (describeRouting(message.routing); as routing) {
+            @if (message.citations.length === 0 && describeRouting(message.routing); as routing) {
               <p class="muted message__routing">{{ routing }}</p>
             }
-
-            <app-citation-list [citations]="message.citations" />
           </article>
         }
       }
@@ -96,7 +78,7 @@
             <span class="thinking__dot"></span>
             <span class="thinking__dot"></span>
           </span>
-          <span class="muted">{{ isOnline() ? 'Thinking…' : 'Searching your data…' }}</span>
+          <span class="muted">{{ isOnline() ? 'Thinking…' : 'Searching…' }}</span>
         </article>
       }
     </div>
@@ -116,7 +98,7 @@
           !useMyData()
             ? 'Ask a question…'
             : hasSelection()
-              ? 'Ask about the files you ticked…'
+              ? 'Ask about the ticked files…'
               : 'Ask about your data…'
         "
         [ngModel]="draft()"
@@ -126,9 +108,9 @@
       ></textarea>
 
       <div class="composer__actions">
-        <span class="muted composer__counter" [class.composer__counter--low]="remainingCharacters() < 200">
-          {{ remainingCharacters() }}
-        </span>
+        @if (remainingCharacters() < 200) {
+          <span class="composer__counter">{{ remainingCharacters() }} left</span>
+        }
         <button class="button" type="submit" [disabled]="!canSend()">
           {{ chat.sending() ? 'Sending…' : 'Send' }}
         </button>

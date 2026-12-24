@@ -45,17 +45,6 @@
   font-size: 2.4rem;
 }
 
-.empty__body {
-  max-width: 46ch;
-  margin: 0 auto;
-}
-
-.empty__offline {
-  max-width: 52ch;
-  margin: 0.5rem auto 0;
-  text-align: left;
-}
-
 .message {
   max-width: 82ch;
   padding: 1.1rem 1.3rem 1.2rem;
@@ -105,11 +94,6 @@
 .message__origin--grounded {
   background: var(--mark);
   color: var(--on-mark);
-}
-
-.message__model {
-  font-family: var(--font-mono);
-  font-size: 0.73rem;
 }
 
 /* Where the answer was looked for. Sits below the answer rather than above it: it explains a
@@ -171,7 +155,7 @@
 }
 
 .answer__note {
-  margin-top: 0.75rem;
+  margin-top: 0.6rem;
   font-size: 0.88rem;
 }
 
@@ -258,12 +242,9 @@
 }
 
 .composer__counter {
+  color: var(--warning);
   font-family: var(--font-mono);
   font-size: 0.78rem;
-}
-
-.composer__counter--low {
-  color: var(--warning);
 }
 
 .chat__side {

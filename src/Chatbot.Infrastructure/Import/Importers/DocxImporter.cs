@@ -49,7 +49,7 @@ internal sealed class DocxImporter : IDataImporter
         var body = document.MainDocumentPart?.Document.Body;
         if (body is null)
         {
-            throw new DataProcessingException("This Word document contains no readable content.");
+            throw new DataProcessingException("No text found in this Word document.");
         }
 
         var segments = new List<ImportedSegment>();
@@ -77,7 +77,7 @@ internal sealed class DocxImporter : IDataImporter
 
         if (segments.Count == 0)
         {
-            throw new DataProcessingException("No text could be extracted from this Word document.");
+            throw new DataProcessingException("No text found in this Word document.");
         }
 
         return new ImportedData(
@@ -95,7 +95,7 @@ internal sealed class DocxImporter : IDataImporter
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             throw new DataProcessingException(
-                "This Word document could not be opened. It may be corrupt or password-protected.");
+                "Couldn't open this Word document. It may be damaged or password-protected.");
         }
     }
 

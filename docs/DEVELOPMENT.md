@@ -115,7 +115,7 @@ npx prettier --write .          # format
 | --- | --- | --- | --- |
 | `Chatbot.UnitTests` | 151 | ~1 s | nothing |
 | `Chatbot.IntegrationTests` | 20 | ~6 s | PostgreSQL (a container by default) |
-| `Chatbot.Web` (vitest) | 42 | ~1 s | nothing |
+| `Chatbot.Web` (vitest) | 44 | ~1 s | nothing |
 
 ### Running the integration suite without Docker
 

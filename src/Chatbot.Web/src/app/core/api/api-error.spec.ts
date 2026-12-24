@@ -36,7 +36,7 @@ describe('toApiError', () => {
     const error = toApiError(new HttpErrorResponse({ status: 0, error: new ProgressEvent('error') }));
 
     expect(error.isNetworkFailure).toBe(true);
-    expect(error.message).toContain('Cannot reach the server');
+    expect(error.message).toContain('reach the server');
   });
 
   it('never surfaces a server error body that is not the documented shape', () => {
@@ -50,7 +50,7 @@ describe('toApiError', () => {
     );
 
     expect(error.message).not.toContain('10.0.0.5');
-    expect(error.message).toBe('The server ran into a problem. Please try again.');
+    expect(error.message).toBe('Something went wrong. Try again.');
   });
 
   it('recognises an expired session', () => {
@@ -68,7 +68,7 @@ describe('toApiError', () => {
     const error = toApiError(new HttpErrorResponse({ status: 429 }));
 
     expect(error.code).toBe('RATE_LIMITED');
-    expect(error.message).toContain('wait a moment');
+    expect(error.message).toContain('Try again shortly');
   });
 
   it('passes an ApiError through unchanged', () => {

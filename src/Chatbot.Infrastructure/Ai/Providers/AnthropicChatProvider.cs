@@ -105,7 +105,7 @@ internal sealed class AnthropicChatProvider : IOnlineChatProvider
                 _logger.LogInformation("The online provider declined the request on safety grounds.");
 
                 return new ApplicationChatResponse(
-                    "I'm not able to help with that request. Please try rephrasing it, or ask me something else.",
+                    "I can't help with that. Try asking another way.",
                     Name);
             }
 

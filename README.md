@@ -8,11 +8,11 @@
 
 Nobody picked a file in that clip. The first question went to a spreadsheet of expenses and the second to a tenancy agreement, because the app worked out which one each was about.
 
-The yellow is the whole idea. Anything highlighted came out of your own files, and you can press it to see the original.
+The yellow is the whole idea. Anything highlighted came out of your own files. Press a source to see the original words.
 
 ## Exact figures, not guesses
 
-<img src="docs/images/answer.webp" alt="The total Amount is 158.44, from 4 rows in Household expenses, with the four rows in a table" width="100%">
+<img src="docs/images/answer.webp" alt="Total Amount: 158.44 from 4 rows, with the four rows in a table" width="100%">
 
 Language models are bad at adding up. So totals, averages, counts, highest and lowest are calculated from every matching row, and the rows are listed underneath so you can check. If a figure can't be certain, it shows you the rows and leaves the figure out.
 
@@ -40,7 +40,7 @@ Language models are bad at adding up. So totals, averages, counts, highest and l
 - **Says where an answer came from.** Every reply is labelled: from your data or general knowledge, online or offline.
 - **Never invents a source.** One appears only if the search really returned it.
 - **Keeps accounts apart.** A file belongs to one account, and that's enforced in the database query as well as on the screen.
-- **Works without a connection.** Importing, searching and answering from your files make no network calls. Going online only adds general questions that aren't about your data.
+- **Works without a connection.** Importing, searching and working out figures never touch the network. If you add an AI provider, it writes fuller answers and takes general questions, and is sent the question, the parts of your files that match it and the recent chat. Leave the key empty and nothing leaves your server.
 
 ## How a question is answered
 
@@ -172,7 +172,7 @@ in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```bash
 dotnet test                                  # 151 unit + 20 integration
-cd src/Chatbot.Web && npm test -- --watch=false   # 42 frontend
+cd src/Chatbot.Web && npm test -- --watch=false   # 44 frontend
 ```
 
 The integration suite drives the full stack over HTTP against a real PostgreSQL — including the

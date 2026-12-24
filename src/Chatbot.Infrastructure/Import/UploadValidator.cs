@@ -54,7 +54,7 @@ internal sealed class UploadValidator : IUploadValidator
             var limitInMegabytes = _options.MaxFileSizeInBytes / (1024d * 1024d);
             return UploadValidationResult.Invalid(
                 ApplicationErrorCodes.FileTooLarge,
-                $"The file exceeds the maximum supported size of {limitInMegabytes.ToString("0.#", CultureInfo.InvariantCulture)} MB.");
+                $"The file is over the {limitInMegabytes.ToString("0.#", CultureInfo.InvariantCulture)} MB limit.");
         }
 
         var safeFileName = SanitiseFileName(descriptor.FileName);
@@ -70,15 +70,14 @@ internal sealed class UploadValidator : IUploadValidator
         {
             return UploadValidationResult.Invalid(
                 ApplicationErrorCodes.UnsupportedFileType,
-                "The file has no extension, so its format cannot be determined.");
+                "The file has no extension.");
         }
 
         if (!_importers.SupportedExtensions.Contains(extension))
         {
-            var supported = string.Join(", ", _importers.SupportedExtensions.Order(StringComparer.Ordinal));
             return UploadValidationResult.Invalid(
                 ApplicationErrorCodes.UnsupportedFileType,
-                $"Files of type '{extension}' are not supported. Supported formats: {supported}.");
+                $"'{extension}' files aren't supported.");
         }
 
         var header = await ReadHeaderAsync(content, cancellationToken).ConfigureAwait(false);
@@ -88,7 +87,7 @@ internal sealed class UploadValidator : IUploadValidator
             // corrupt file. Either way it must not reach a parser.
             return UploadValidationResult.Invalid(
                 ApplicationErrorCodes.InvalidFileContent,
-                $"The file's contents do not match a valid '{extension}' file.");
+                $"This isn't a valid '{extension}' file.");
         }
 
         return UploadValidationResult.Valid(extension, safeFileName);

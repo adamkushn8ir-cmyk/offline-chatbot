@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiError } from '../../../core/api/api-error';
 import type { Dataset } from '../../../core/api/api.models';
@@ -21,6 +21,7 @@ import { SystemStore } from '../../../core/system/system.store';
 })
 export class DatasetsPage {
   private readonly system = inject(SystemStore);
+  private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   protected readonly store = inject(DatasetStore);
 
@@ -53,7 +54,7 @@ export class DatasetsPage {
 
     if (file.size > this.maxUploadSizeInBytes()) {
       this.uploadError.set(
-        `That file is ${formatBytes(file.size)}. The limit is ${this.maxUploadSizeLabel()}.`,
+        `${formatBytes(file.size)} is over the ${this.maxUploadSizeLabel()} limit.`,
       );
       return;
     }
@@ -61,8 +62,7 @@ export class DatasetsPage {
     const extension = extensionOf(file.name);
     if (extension === null || !this.supportedExtensions().includes(extension)) {
       this.uploadError.set(
-        `Files of type ${extension ?? 'without an extension'} are not supported. ` +
-          `Supported formats: ${this.supportedExtensions().join(', ')}.`,
+        extension === null ? 'The file has no extension.' : `${extension} files aren’t supported.`,
       );
       return;
     }
@@ -92,9 +92,15 @@ export class DatasetsPage {
       this.selectedFile.set(null);
       this.name = '';
       this.description = '';
+
+      // The browser keeps showing the last file's name until its own field is cleared.
+      const input = this.fileInput()?.nativeElement;
+      if (input !== undefined) {
+        input.value = '';
+      }
     } catch (error) {
       this.uploadError.set(
-        error instanceof ApiError ? error.message : 'The upload failed. Please try again.',
+        error instanceof ApiError ? error.message : 'Upload failed. Try again.',
       );
     } finally {
       this.uploading.set(false);
@@ -128,7 +134,7 @@ export class DatasetsPage {
 
   protected async remove(dataset: Dataset): Promise<void> {
     const confirmed = confirm(
-      `Delete "${dataset.name}"? Its documents, chunks and embeddings are removed permanently.`,
+      `Delete "${dataset.name}"? This can’t be undone.`,
     );
 
     if (confirmed) {
