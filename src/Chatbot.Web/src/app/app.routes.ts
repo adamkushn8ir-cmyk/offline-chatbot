@@ -12,7 +12,7 @@ export const routes: Routes = [
   {
     path: 'sign-in',
     canActivate: [anonymousOnlyGuard],
-    title: 'Sign in · Personal data chat',
+    title: 'Sign in · Offline Chatbot',
     loadComponent: () =>
       import('./features/auth/sign-in-page/sign-in-page').then((m) => m.SignInPage),
   },
@@ -23,19 +23,19 @@ export const routes: Routes = [
     children: [
       {
         path: 'chat',
-        title: 'Chat · Personal data chat',
+        title: 'Chat · Offline Chatbot',
         loadComponent: () =>
           import('./features/chat/chat-page/chat-page').then((m) => m.ChatPage),
       },
       {
         path: 'datasets',
-        title: 'Your data · Personal data chat',
+        title: 'Your data · Offline Chatbot',
         loadComponent: () =>
           import('./features/datasets/datasets-page/datasets-page').then((m) => m.DatasetsPage),
       },
       {
         path: 'settings',
-        title: 'Settings · Personal data chat',
+        title: 'Settings · Offline Chatbot',
         loadComponent: () =>
           import('./features/settings/settings-page/settings-page').then((m) => m.SettingsPage),
       },

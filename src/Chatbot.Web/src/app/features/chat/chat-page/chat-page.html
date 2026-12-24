@@ -47,7 +47,38 @@
               }
             </header>
 
-            <p class="message__body">{{ message.content }}</p>
+            @if (layOut(message.content); as answer) {
+              <p class="answer__lead">
+                {{ answer.before }}<mark class="answer__figure">{{ answer.figure }}</mark>{{ answer.after }}
+              </p>
+              <div class="answer__scroll">
+                <table class="answer__rows">
+                  <thead>
+                    <tr>
+                      <th scope="col">Row</th>
+                      @for (column of answer.columns; track $index) {
+                        <th scope="col">{{ column }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of answer.rows; track $index) {
+                      <tr>
+                        <th scope="row">{{ row.number }}</th>
+                        @for (cell of row.cells; track $index) {
+                          <td>{{ cell }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              @if (answer.text) {
+                <p class="message__body muted answer__note">{{ answer.text }}</p>
+              }
+            } @else {
+              <p class="message__body">{{ message.content }}</p>
+            }
 
             @if (describeRouting(message.routing); as routing) {
               <p class="muted message__routing">{{ routing }}</p>
@@ -79,7 +110,7 @@
       <textarea
         class="composer__input"
         id="composer-input"
-        rows="3"
+        rows="2"
         [attr.maxlength]="maxMessageLength()"
         [placeholder]="
           !useMyData()

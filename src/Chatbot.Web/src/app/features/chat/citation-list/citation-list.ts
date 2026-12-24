@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import type { Citation } from '../../../core/api/api.models';
 
 /**
@@ -18,7 +18,7 @@ import type { Citation } from '../../../core/api/api.models';
     @if (citations().length > 0) {
       <section class="citations">
         <h3 class="citations__heading">
-          From your data
+          From {{ onlyDataset() ?? 'your data' }}
           <span class="muted">({{ citations().length }})</span>
         </h3>
 
@@ -32,7 +32,9 @@ import type { Citation } from '../../../core/api/api.models';
                 (click)="toggle(citation.chunkId)"
               >
                 <span class="citation__source">{{ citation.display }}</span>
-                <span class="citation__dataset muted">{{ citation.datasetName }}</span>
+                @if (onlyDataset() === null) {
+                  <span class="citation__dataset muted">{{ citation.datasetName }}</span>
+                }
               </button>
 
               @if (isExpanded(citation.chunkId)) {
@@ -51,13 +53,11 @@ import type { Citation } from '../../../core/api/api.models';
       gap: 0.4rem;
       margin-top: 0.75rem;
       padding-top: 0.65rem;
-      border-top: 1px dashed var(--border-subtle);
+      border-top: 0;
     }
 
     .citations__heading {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      font-size: 0.88rem;
       color: var(--text-secondary);
     }
 
@@ -66,19 +66,19 @@ import type { Citation } from '../../../core/api/api.models';
       margin: 0;
       padding: 0;
       display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
+      flex-wrap: wrap;
+      gap: 0.4rem;
     }
 
     .citation__toggle {
       display: flex;
       align-items: baseline;
       gap: 0.5rem;
-      width: 100%;
-      padding: 0.3rem 0.5rem;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      background: var(--surface-page);
+      padding: 0.3rem 0.6rem;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background: var(--mark-soft);
+      color: inherit;
       text-align: left;
 
       &:hover {
@@ -102,9 +102,8 @@ import type { Citation } from '../../../core/api/api.models';
     .citation__excerpt {
       margin: 0.3rem 0 0;
       padding: 0.5rem 0.65rem;
-      border-left: 3px solid var(--accent);
       background: var(--surface-sunken);
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      border-radius: var(--radius-sm);
       font-size: 0.85rem;
       white-space: pre-wrap;
     }
@@ -112,6 +111,12 @@ import type { Citation } from '../../../core/api/api.models';
 })
 export class CitationList {
   readonly citations = input.required<readonly Citation[]>();
+
+  /** The one file every source came from, named once in the heading; null when there are several. */
+  protected readonly onlyDataset = computed(() => {
+    const names = new Set(this.citations().map((citation) => citation.datasetName));
+    return names.size === 1 ? [...names][0]! : null;
+  });
 
   private readonly expanded = signal<ReadonlySet<string>>(new Set<string>());
 

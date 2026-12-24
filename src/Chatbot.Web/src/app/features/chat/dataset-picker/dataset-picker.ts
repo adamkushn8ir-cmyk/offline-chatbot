@@ -77,10 +77,7 @@ import { DatasetStore } from '../../../core/datasets/dataset.store';
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      padding: 0.85rem;
-      background: var(--surface-raised);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
+      padding: 0.25rem 0;
     }
 
     .picker__header {
@@ -90,10 +87,8 @@ import { DatasetStore } from '../../../core/datasets/dataset.store';
     }
 
     .picker__heading {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-secondary);
+      font-size: 1rem;
+      font-weight: 700;
     }
 
     .picker__clear {

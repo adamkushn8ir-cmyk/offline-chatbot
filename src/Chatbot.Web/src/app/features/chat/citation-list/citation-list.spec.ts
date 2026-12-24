@@ -55,6 +55,20 @@ describe('CitationList', () => {
     expect(text).toContain('Expenses');
   });
 
+  it('names each file when an answer draws on more than one', async () => {
+    fixture.componentRef.setInput('citations', [
+      citation(),
+      citation({ chunkId: 'chunk-2', datasetName: 'Lease', display: 'lease.md - Deposit' }),
+    ]);
+    await fixture.whenStable();
+
+    const names = Array.from(
+      fixture.nativeElement.querySelectorAll('.citation__dataset') as NodeListOf<HTMLElement>,
+      (element) => element.textContent,
+    );
+    expect(names).toEqual(['Expenses', 'Lease']);
+  });
+
   it('reveals the original excerpt only when asked, so a claim can be checked', async () => {
     fixture.componentRef.setInput('citations', [citation()]);
     await fixture.whenStable();

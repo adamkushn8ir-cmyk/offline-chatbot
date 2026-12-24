@@ -22,20 +22,14 @@ import { SystemStore } from '../../core/system/system.store';
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.2rem 0.6rem;
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      background: var(--surface-sunken);
       color: var(--text-secondary);
-      font-size: 0.8rem;
+      font-size: 0.9rem;
       font-weight: 600;
       white-space: nowrap;
     }
 
     .badge--online {
-      background: var(--positive-soft);
-      border-color: color-mix(in srgb, var(--positive) 35%, transparent);
-      color: var(--positive);
+      color: var(--text-primary);
     }
 
     .badge__dot {

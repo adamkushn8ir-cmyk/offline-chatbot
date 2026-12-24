@@ -15,6 +15,7 @@ import { DatasetStore } from '../../../core/datasets/dataset.store';
 import { SystemStore } from '../../../core/system/system.store';
 import { CitationList } from '../citation-list/citation-list';
 import { DatasetPicker } from '../dataset-picker/dataset-picker';
+import { layOutAnswer } from '../answer-layout';
 
 /** "expenses", "expenses and lease", "expenses, lease and training log". */
 function formatNames(names: readonly string[]): string {
@@ -46,6 +47,7 @@ export class ChatPage {
 
   protected readonly chat = inject(ChatStore);
 
+  protected readonly layOut = layOutAnswer;
   protected draft = signal('');
 
   protected readonly maxMessageLength = this.system.maxMessageLength;
@@ -65,8 +67,8 @@ export class ChatPage {
   );
 
   constructor() {
-    // Keeps the newest message in view as the thread grows, including while an answer streams in
-    // from a slow local model.
+    // Keeps the newest question at the top as the thread grows, so a long answer is read from its
+    // first line and the question stays beside it.
     effect(() => {
       this.chat.messages();
 
@@ -74,7 +76,12 @@ export class ChatPage {
         const element = this.transcript()?.nativeElement;
 
         if (element !== undefined) {
-          element.scrollTop = element.scrollHeight;
+          const questions = element.querySelectorAll<HTMLElement>('.message--user');
+          const newest = questions.item(questions.length - 1);
+
+          if (newest !== null) {
+            element.scrollTop += newest.getBoundingClientRect().top - element.getBoundingClientRect().top;
+          }
         }
       });
     });

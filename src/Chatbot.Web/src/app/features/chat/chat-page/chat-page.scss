@@ -6,10 +6,10 @@
 
 .chat {
   display: grid;
-  grid-template-columns: 1fr 280px;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 1.75rem;
   height: 100%;
-  padding: 1.25rem;
+  padding: 1rem 1.75rem 1.5rem;
   overflow: hidden;
 }
 
@@ -42,7 +42,7 @@
 }
 
 .empty__title {
-  font-size: 1.35rem;
+  font-size: 2.4rem;
 }
 
 .empty__body {
@@ -57,8 +57,8 @@
 }
 
 .message {
-  max-width: 78ch;
-  padding: 0.75rem 0.95rem;
+  max-width: 82ch;
+  padding: 1.1rem 1.3rem 1.2rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   background: var(--surface-raised);
@@ -66,8 +66,11 @@
 
 .message--user {
   align-self: flex-end;
-  background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+  padding: 0.7rem 1rem;
+  border-color: transparent;
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+  font-weight: 500;
 }
 
 .message--failed {
@@ -92,18 +95,16 @@
    user reads a word of it. Grounded answers are visually distinct from general-knowledge ones. */
 .message__origin {
   padding: 0.1rem 0.45rem;
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--surface-sunken);
   color: var(--text-secondary);
-  font-size: 0.73rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .message__origin--grounded {
-  background: var(--positive-soft);
-  color: var(--positive);
+  background: var(--mark);
+  color: var(--on-mark);
 }
 
 .message__model {
@@ -121,6 +122,57 @@
 .message__body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* The figure and the rows it came from. Yellow means "this is from your file", nowhere else. */
+.answer__lead {
+  margin: 0.35rem 0 0.9rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.answer__figure {
+  padding: 0 0.18em;
+  border-radius: 3px;
+  background: var(--mark);
+  color: var(--on-mark);
+  font-weight: 800;
+}
+
+.answer__scroll {
+  overflow-x: auto;
+}
+
+.answer__rows {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  tbody th {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+}
+
+.answer__note {
+  margin-top: 0.75rem;
+  font-size: 0.88rem;
 }
 
 .message--thinking {
@@ -176,10 +228,14 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.75rem;
+  padding: 0.9rem 1rem;
   background: var(--surface-raised);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
+
+  &:focus-within {
+    border-color: var(--text-primary);
+  }
 }
 
 .composer__input {

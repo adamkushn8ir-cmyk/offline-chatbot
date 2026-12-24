@@ -106,13 +106,11 @@
 
 .status {
   padding: 0.15rem 0.55rem;
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--surface-sunken);
   color: var(--text-secondary);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.85rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
