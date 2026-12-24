@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Chatbot.Infrastructure</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Chatbot.Application\Chatbot.Application.csproj" />
+    <ProjectReference Include="..\Chatbot.Domain\Chatbot.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <!--
+      Design-time only: supplies IDesignTimeDbContextFactory so `dotnet ef` can build the model
+      without starting the API. PrivateAssets keeps it out of the published output.
+    -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
+  </ItemGroup>
+
+  <ItemGroup Label="File format readers">
+    <PackageReference Include="CsvHelper" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="PdfPig" />
+  </ItemGroup>
+
+  <ItemGroup Label="AI providers">
+    <PackageReference Include="Anthropic" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Infrastructure types are internal on purpose: nothing outside this assembly should depend
+      on a concrete implementation. Tests are the exception - the validator, the importers and
+      the embedding generator are worth testing directly rather than only through an interface.
+    -->
+    <InternalsVisibleTo Include="Chatbot.UnitTests" />
+    <InternalsVisibleTo Include="Chatbot.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

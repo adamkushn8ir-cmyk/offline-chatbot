@@ -1,0 +1,86 @@
+<main class="page">
+  <section class="card panel">
+    <header class="panel__header">
+      <h1>{{ registering() ? 'Create an account' : 'Sign in' }}</h1>
+      <p class="muted">
+        Your data stays on this server. Nothing is shared with anyone else, and the application
+        keeps working when you are offline.
+      </p>
+    </header>
+
+    @if (error(); as message) {
+      <p class="alert alert--error" role="alert">{{ message }}</p>
+    }
+
+    <form class="panel__form" (ngSubmit)="submit()" #form="ngForm">
+      <div class="field">
+        <label class="field__label" for="email">Email address</label>
+        <input
+          class="field__control"
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          [(ngModel)]="email"
+        />
+        @for (message of errorsFor('email'); track message) {
+          <span class="field__error">{{ message }}</span>
+        }
+      </div>
+
+      @if (registering()) {
+        <div class="field">
+          <label class="field__label" for="displayName">Display name <span class="muted">(optional)</span></label>
+          <input
+            class="field__control"
+            id="displayName"
+            name="displayName"
+            type="text"
+            autocomplete="name"
+            maxlength="120"
+            [(ngModel)]="displayName"
+          />
+          @for (message of errorsFor('displayName'); track message) {
+            <span class="field__error">{{ message }}</span>
+          }
+        </div>
+      }
+
+      <div class="field">
+        <label class="field__label" for="password">Password</label>
+        <input
+          class="field__control"
+          id="password"
+          name="password"
+          type="password"
+          [attr.autocomplete]="registering() ? 'new-password' : 'current-password'"
+          required
+          [(ngModel)]="password"
+        />
+        @if (registering()) {
+          <span class="muted field__hint">
+            At least {{ minimumPasswordLength }} characters. Length matters far more than symbols.
+          </span>
+        }
+        @for (message of errorsFor('password'); track message) {
+          <span class="field__error">{{ message }}</span>
+        }
+      </div>
+
+      <button class="button" type="submit" [disabled]="submitting() || form.invalid === true">
+        @if (submitting()) {
+          Working…
+        } @else {
+          {{ registering() ? 'Create account' : 'Sign in' }}
+        }
+      </button>
+    </form>
+
+    <footer class="panel__footer">
+      <button class="button button--ghost" type="button" (click)="toggleMode()">
+        {{ registering() ? 'I already have an account' : 'Create an account instead' }}
+      </button>
+    </footer>
+  </section>
+</main>

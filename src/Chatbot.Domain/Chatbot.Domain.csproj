@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Domain layer has NO package references by design.
+    It must not depend on ASP.NET Core, EF Core, PostgreSQL, AI providers or any external API.
+    This emptiness is the enforcement mechanism - see tests/Chatbot.UnitTests/Architecture.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Chatbot.Domain</RootNamespace>
+  </PropertyGroup>
+
+</Project>

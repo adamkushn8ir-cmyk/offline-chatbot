@@ -1,0 +1,34 @@
+<Project>
+
+  <!--
+    Solution-wide compiler and analyser configuration.
+    See docs/ARCHITECTURE.md for the rationale behind the layering rules these settings support.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- Quality gates: the build fails on anything the analysers consider a genuine defect. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-Recommended</AnalysisLevel>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+
+    <!--
+      Required for IDE0005 (unused usings) to run during build, not just in the IDE.
+      CS1591 (missing comment) and CS1573 (partially documented parameters) are suppressed:
+      we document the things that need explaining, not every member and every parameter.
+    -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+</Project>

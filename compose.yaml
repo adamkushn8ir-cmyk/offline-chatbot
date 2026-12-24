@@ -1,0 +1,99 @@
+# Runs the whole application: database, API and web client.
+#
+#   cp .env.example .env      # then edit .env
+#   docker compose up --build
+#
+# Then open http://localhost:4200.
+#
+# No secret has a default here. Every credential comes from .env, and compose fails with a clear
+# message if one is missing rather than starting with a known value.
+
+name: offline-chatbot
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+
+      # Deterministic collation, so text ordering does not depend on the host's locale.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # The API waits for this before migrating, which is what makes a cold `up` work.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+    # Not published to the host by default. The database is reachable only from the compose
+    # network; uncomment to connect a client such as psql or pgAdmin during development.
+    # ports:
+    #   - "5432:5432"
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Chatbot.Api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+
+      # Double underscores are how .NET configuration reads nested keys from the environment.
+      ConnectionStrings__Postgres: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+
+      Authentication__Jwt__SigningKey: ${CHATBOT_JWT_SIGNING_KEY:?set CHATBOT_JWT_SIGNING_KEY in .env}
+
+      # The API key never leaves the server. It is not exposed by any endpoint and has no
+      # representation in the Angular bundle.
+      Ai__Online__Enabled: ${CHATBOT_ONLINE_ENABLED:-true}
+      Ai__Online__ApiKey: ${ANTHROPIC_API_KEY:-}
+      Ai__Online__Model: ${CHATBOT_ONLINE_MODEL:-claude-opus-5}
+
+      # A local OpenAI-compatible server, if one is running. Left off by default because the
+      # built-in extractive responder already answers dataset questions with no model at all.
+      Ai__Local__Enabled: ${CHATBOT_LOCAL_ENABLED:-false}
+      Ai__Local__BaseUrl: ${CHATBOT_LOCAL_BASE_URL:-http://host.docker.internal:11434/v1}
+      Ai__Local__Model: ${CHATBOT_LOCAL_MODEL:-llama3.1:8b}
+
+      # The browser reaches the API through the web container, so that is the only origin the
+      # API needs to accept.
+      Cors__AllowedOrigins__0: ${CHATBOT_CLIENT_ORIGIN:-http://localhost:4200}
+
+      Import__MaxFileSizeInBytes: ${CHATBOT_MAX_UPLOAD_BYTES:-26214400}
+      Import__StagingDirectory: /app/storage/staging
+    volumes:
+      # Staged uploads survive a container restart, so an import interrupted by a restart can be
+      # retried rather than lost.
+      - api-storage:/app/storage
+    extra_hosts:
+      # Lets Ai__Local__BaseUrl reach a model server running on the host machine.
+      - "host.docker.internal:host-gateway"
+
+    # Not published either: the browser talks to the web container, which proxies /api. Publish
+    # it only if you want to call the API directly with curl or Swagger.
+    # ports:
+    #   - "8080:8080"
+
+  web:
+    build:
+      context: src/Chatbot.Web
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${CHATBOT_CLIENT_PORT:-4200}:8080"
+
+volumes:
+  db-data:
+  api-storage:

@@ -1,0 +1,91 @@
+<div class="shell" [class.shell--sidebar-open]="sidebarOpen()">
+  <aside class="sidebar" aria-label="Conversations">
+    <div class="sidebar__brand">
+      <span class="sidebar__mark" aria-hidden="true">◆</span>
+      <span class="sidebar__title">Personal data chat</span>
+    </div>
+
+    <button class="button sidebar__new" type="button" (click)="startNewConversation()">
+      New conversation
+    </button>
+
+    <nav class="sidebar__nav" aria-label="Sections">
+      <a routerLink="/chat" routerLinkActive="is-active" class="sidebar__link">Chat</a>
+      <a routerLink="/datasets" routerLinkActive="is-active" class="sidebar__link">
+        Data
+        @if (processingCount() > 0) {
+          <span class="sidebar__pill" [attr.aria-label]="processingCount() + ' datasets importing'">
+            {{ processingCount() }}
+          </span>
+        }
+      </a>
+      <a routerLink="/settings" routerLinkActive="is-active" class="sidebar__link">Settings</a>
+    </nav>
+
+    <div class="sidebar__section">
+      <h2 class="sidebar__heading">Recent</h2>
+
+      @if (chat.conversations().length === 0) {
+        <p class="muted sidebar__empty">No conversations yet.</p>
+      } @else {
+        <ul class="sidebar__list">
+          @for (conversation of chat.conversations(); track conversation.id) {
+            <li>
+              <div
+                class="sidebar__item"
+                [class.is-active]="conversation.id === chat.conversationId()"
+              >
+                <button
+                  class="sidebar__item-open"
+                  type="button"
+                  (click)="openConversation(conversation.id)"
+                >
+                  <span class="sidebar__item-title">{{ conversation.title }}</span>
+                  <span class="sidebar__item-meta muted">{{ conversation.messageCount }} messages</span>
+                </button>
+                <button
+                  class="sidebar__item-delete"
+                  type="button"
+                  [attr.aria-label]="'Delete conversation ' + conversation.title"
+                  (click)="deleteConversation(conversation.id, $event)"
+                >
+                  ×
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <footer class="sidebar__footer">
+      @if (user(); as currentUser) {
+        <div class="sidebar__user">
+          <span class="sidebar__user-name">{{ currentUser.displayName }}</span>
+          <span class="sidebar__user-email muted">{{ currentUser.email }}</span>
+        </div>
+      }
+      <button class="button button--ghost" type="button" (click)="signOut()">Sign out</button>
+    </footer>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <button
+        class="button button--ghost topbar__toggle"
+        type="button"
+        aria-label="Toggle navigation"
+        (click)="toggleSidebar()"
+      >
+        ☰
+      </button>
+      <app-connection-badge />
+    </header>
+
+    <router-outlet />
+  </div>
+
+  @if (sidebarOpen()) {
+    <button class="scrim" type="button" aria-label="Close navigation" (click)="closeSidebar()"></button>
+  }
+</div>

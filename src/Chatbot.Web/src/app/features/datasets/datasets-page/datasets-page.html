@@ -1,0 +1,140 @@
+<main class="page">
+  <header class="page__header">
+    <h1>Your data</h1>
+    <p class="muted">
+      Everything you import stays on this server and is only ever searched for your own questions.
+    </p>
+  </header>
+
+  <section class="card upload">
+    <h2>Import a file</h2>
+
+    <div class="field">
+      <label class="field__label" for="file">File</label>
+      <input
+        class="field__control"
+        id="file"
+        type="file"
+        [attr.accept]="acceptAttribute()"
+        (change)="onFileSelected($event)"
+      />
+      <span class="muted upload__hint">
+        {{ supportedExtensions().join(', ') }} — up to {{ maxUploadSizeLabel() }}
+      </span>
+    </div>
+
+    @if (selectedFile(); as file) {
+      <p class="upload__selected">
+        <strong>{{ file.name }}</strong>
+        <span class="muted"> · {{ formatSize(file.size) }}</span>
+      </p>
+    }
+
+    <div class="upload__fields">
+      <div class="field">
+        <label class="field__label" for="name">Name</label>
+        <input class="field__control" id="name" type="text" maxlength="120" [(ngModel)]="name" />
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="description">Description <span class="muted">(optional)</span></label>
+        <input
+          class="field__control"
+          id="description"
+          type="text"
+          maxlength="500"
+          [(ngModel)]="description"
+        />
+      </div>
+    </div>
+
+    @if (uploadError(); as message) {
+      <p class="alert alert--error" role="alert">{{ message }}</p>
+    }
+
+    <button
+      class="button"
+      type="button"
+      [disabled]="selectedFile() === null || uploading() || uploadError() !== null"
+      (click)="upload()"
+    >
+      {{ uploading() ? 'Uploading…' : 'Import' }}
+    </button>
+  </section>
+
+  <section class="datasets">
+    <h2>Imported</h2>
+
+    @if (store.error(); as message) {
+      <p class="alert alert--error" role="alert">{{ message }}</p>
+    }
+
+    @if (store.loading() && store.datasets().length === 0) {
+      <p class="muted">Loading…</p>
+    } @else if (store.datasets().length === 0) {
+      <p class="muted">Nothing imported yet. Add a file above to start asking questions about it.</p>
+    } @else {
+      <ul class="datasets__list">
+        @for (dataset of store.datasets(); track dataset.id) {
+          <li class="card dataset">
+            <div class="dataset__main">
+              @if (renamingId() === dataset.id) {
+                <div class="dataset__rename">
+                  <label class="visually-hidden" [attr.for]="'rename-' + dataset.id">New name</label>
+                  <input
+                    class="field__control"
+                    [attr.id]="'rename-' + dataset.id"
+                    type="text"
+                    maxlength="120"
+                    [(ngModel)]="renameValue"
+                  />
+                  <button class="button" type="button" (click)="confirmRename(dataset)">Save</button>
+                  <button class="button button--ghost" type="button" (click)="cancelRename()">Cancel</button>
+                </div>
+              } @else {
+                <h3 class="dataset__name">{{ dataset.name }}</h3>
+              }
+
+              @if (dataset.description) {
+                <p class="muted dataset__description">{{ dataset.description }}</p>
+              }
+
+              <p class="muted dataset__facts">
+                {{ dataset.originalFileName }} · {{ formatSize(dataset.fileSizeBytes) }}
+                @if (dataset.processingStatus === 'Ready') {
+                  · {{ dataset.recordCount }} records · {{ dataset.chunkCount }} searchable chunks
+                }
+              </p>
+
+              @if (dataset.processingStatus === 'Failed' && dataset.failureReason) {
+                <p class="alert alert--error dataset__failure">{{ dataset.failureReason }}</p>
+              }
+            </div>
+
+            <div class="dataset__side">
+              <span
+                class="status"
+                [class.status--ready]="dataset.processingStatus === 'Ready'"
+                [class.status--failed]="dataset.processingStatus === 'Failed'"
+                [class.status--busy]="
+                  dataset.processingStatus === 'Processing' || dataset.processingStatus === 'Uploaded'
+                "
+              >
+                {{ statusLabel(dataset) }}
+              </span>
+
+              <div class="dataset__actions">
+                <button class="button button--ghost" type="button" (click)="startRename(dataset)">
+                  Rename
+                </button>
+                <button class="button button--danger" type="button" (click)="remove(dataset)">
+                  Delete
+                </button>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

@@ -1,0 +1,8 @@
+# This directory is its own build context, so it needs its own ignore file - Docker only reads
+# the one at the root of the context it is given.
+node_modules/
+dist/
+.angular/
+.vscode/
+Dockerfile
+.dockerignore

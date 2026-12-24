@@ -1,0 +1,37 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: min(420px, 100%);
+  padding: 1.75rem;
+}
+
+.panel__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.panel__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.field__hint {
+  font-size: 0.82rem;
+}
+
+.panel__footer {
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+}

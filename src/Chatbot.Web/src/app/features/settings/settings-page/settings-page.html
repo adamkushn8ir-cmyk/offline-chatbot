@@ -1,0 +1,58 @@
+<main class="page">
+  <header class="page__header">
+    <h1>Settings</h1>
+    <p class="muted">Your account, and what this server currently allows.</p>
+  </header>
+
+  <section class="card panel">
+    <h2>Account</h2>
+    @if (user(); as currentUser) {
+      <dl class="facts">
+        <dt>Name</dt>
+        <dd>{{ currentUser.displayName }}</dd>
+        <dt>Email</dt>
+        <dd>{{ currentUser.email }}</dd>
+      </dl>
+    }
+  </section>
+
+  <section class="card panel">
+    <div class="panel__heading">
+      <h2>Connection</h2>
+      <button class="button button--secondary" type="button" (click)="refresh()">Check again</button>
+    </div>
+
+    <p [class.alert]="true" [class.alert--info]="true">{{ connectionSummary() }}</p>
+
+    <p class="muted panel__note">
+      This application is offline-first. Importing, searching and answering from your own data all
+      work with no network at all — only general-knowledge answers need a connection.
+    </p>
+  </section>
+
+  <section class="card panel">
+    <h2>Limits</h2>
+    <dl class="facts">
+      <dt>Maximum upload size</dt>
+      <dd>{{ maxUploadSizeLabel() }}</dd>
+      <dt>Maximum message length</dt>
+      <dd>{{ maxMessageLength() }} characters</dd>
+      <dt>Supported formats</dt>
+      <dd>{{ supportedExtensions().join(', ') }}</dd>
+    </dl>
+  </section>
+
+  <section class="card panel">
+    <h2>Your data</h2>
+    <dl class="facts">
+      <dt>Datasets</dt>
+      <dd>{{ datasetCount() }}</dd>
+      <dt>Searchable chunks</dt>
+      <dd>{{ chunkCount() }}</dd>
+    </dl>
+    <p class="muted panel__note">
+      Deleting a dataset removes its documents, chunks and embeddings from the database
+      immediately.
+    </p>
+  </section>
+</main>

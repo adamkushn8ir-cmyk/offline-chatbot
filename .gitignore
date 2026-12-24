@@ -1,0 +1,30 @@
+# Secrets. .env.example is committed; .env never is.
+.env
+.env.*
+!.env.example
+
+# .NET
+bin/
+obj/
+*.user
+artifacts/
+
+# Runtime storage: staged uploads awaiting import.
+storage/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# Test output
+TestResults/
+coverage/
+*.trx
+
+# Editors and OS
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
