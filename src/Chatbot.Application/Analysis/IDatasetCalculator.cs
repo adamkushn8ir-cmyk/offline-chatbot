@@ -13,8 +13,13 @@ public interface IDatasetCalculator
     /// asks for one that cannot be carried out with certainty. Null is not a failure: the question
     /// is simply answered from the closest passages instead.
     /// </summary>
+    /// <param name="earlierQuestions">
+    /// What the user asked before in this conversation, oldest first, so that "and in June?" can be
+    /// read as the question it continues.
+    /// </param>
     Task<DatasetCalculation?> TryCalculateAsync(
         string question,
+        IReadOnlyList<string> earlierQuestions,
         IReadOnlyCollection<Guid> datasetIds,
         Guid userId,
         CancellationToken cancellationToken);
@@ -30,4 +35,7 @@ public sealed record DatasetCalculation(
 {
     /// <summary>Recorded as the model used, so a calculated answer is never mistaken for a generated one.</summary>
     public const string CalculatorName = "local/calculator-v1";
+
+    /// <summary>Follow-up questions this answer can certainly take, ready to be sent as they are.</summary>
+    public IReadOnlyList<string> FollowUps { get; init; } = [];
 }

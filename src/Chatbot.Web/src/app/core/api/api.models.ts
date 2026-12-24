@@ -23,7 +23,8 @@ export type RoutingReason =
   | 'Matched'
   | 'GeneralRequested'
   | 'NoDatasetsAvailable'
-  | 'NoRelevantDataset';
+  | 'NoRelevantDataset'
+  | 'Continued';
 
 export type AnswerOrigin = 'GeneralKnowledge' | 'ImportedData' | 'Both';
 
@@ -130,6 +131,8 @@ export interface ChatResponse {
   readonly citations: readonly Citation[];
   readonly routing: Routing;
   readonly createdAt: string;
+  /** Questions that could be asked next and would certainly be answered. */
+  readonly suggestions: readonly string[];
 }
 
 export interface ConversationListItem {

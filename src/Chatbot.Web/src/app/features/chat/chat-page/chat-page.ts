@@ -15,6 +15,7 @@ import { DatasetStore } from '../../../core/datasets/dataset.store';
 import { SystemStore } from '../../../core/system/system.store';
 import { CitationList } from '../citation-list/citation-list';
 import { DatasetPicker } from '../dataset-picker/dataset-picker';
+import { AnswerBars } from '../answer-bars/answer-bars';
 import { layOutAnswer } from '../answer-layout';
 
 /** "expenses", "expenses and lease", "expenses, lease and training log". */
@@ -36,7 +37,7 @@ function formatNames(names: readonly string[]): string {
 @Component({
   selector: 'app-chat-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, CitationList, DatasetPicker],
+  imports: [FormsModule, AnswerBars, CitationList, DatasetPicker],
   templateUrl: './chat-page.html',
   styleUrl: './chat-page.scss',
 })
@@ -139,6 +140,11 @@ export class ChatPage {
    * statement than silence - it tells the user the guess was wrong rather than that the feature
    * is broken.
    */
+  /** Sends a suggested follow-up as if it had been typed. */
+  protected ask(question: string): void {
+    void this.chat.send(question);
+  }
+
   protected describeRouting(routing: Routing | undefined): string | null {
     if (routing === undefined) {
       return null;
@@ -148,6 +154,7 @@ export class ChatPage {
 
     switch (routing.reason) {
       case 'Matched':
+      case 'Continued':
         return `Searched ${formatNames(searched.map((candidate) => candidate.datasetName))}`;
       case 'NoRelevantDataset':
         return routing.considered.length === 1 ? 'Your file doesn’t match' : `None of your ${routing.considered.length} files match`;

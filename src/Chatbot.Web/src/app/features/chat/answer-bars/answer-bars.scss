@@ -1,0 +1,67 @@
+.bars {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.bars__group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  column-gap: 0.6rem;
+  row-gap: 0.3rem;
+}
+
+.bars__label {
+  overflow: hidden;
+  font-size: 0.92rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bars__figure {
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.bars__rows {
+  min-width: 3.6rem;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.bars__track {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--border-subtle);
+}
+
+.bars__bar {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--mark);
+}
+
+/* When the answer names one group, only its bar is yellow. */
+.bars--ranked .bars__bar {
+  background: var(--text-secondary);
+  opacity: 0.45;
+}
+
+.bars--ranked .bars__group--named {
+  .bars__label {
+    font-weight: 700;
+  }
+
+  .bars__bar {
+    background: var(--mark);
+    opacity: 1;
+  }
+}

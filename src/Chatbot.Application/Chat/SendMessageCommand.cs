@@ -39,7 +39,14 @@ public sealed record ChatResult(
     bool IsOnline,
     IReadOnlyList<MessageCitation> Citations,
     DatasetRoute Routing,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt)
+{
+    /// <summary>
+    /// Questions that could be asked next and would certainly be answered. Offered once, with
+    /// the answer, and not kept with the conversation.
+    /// </summary>
+    public IReadOnlyList<string> Suggestions { get; init; } = [];
+}
 
 public interface IChatService
 {

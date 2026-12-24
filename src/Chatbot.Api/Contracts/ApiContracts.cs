@@ -128,7 +128,8 @@ public sealed record ChatResponse(
     bool IsOnline,
     IReadOnlyList<CitationDto> Citations,
     RoutingDto Routing,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    IReadOnlyList<string> Suggestions);
 
 /// <summary>
 /// How the search scope was arrived at.

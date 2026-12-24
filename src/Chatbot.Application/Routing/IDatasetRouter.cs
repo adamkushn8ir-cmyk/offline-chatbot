@@ -76,6 +76,12 @@ public enum DatasetRouteReason
     /// "you have nothing" call for different responses from them.
     /// </summary>
     NoRelevantDataset = 4,
+
+    /// <summary>
+    /// The question follows on from the one before it, so it went to the same datasets as that
+    /// one did. Nobody ticked them and nothing was matched afresh.
+    /// </summary>
+    Continued = 5,
 }
 
 /// <summary>

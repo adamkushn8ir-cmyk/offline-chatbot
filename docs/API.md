@@ -286,7 +286,8 @@ Omit `conversationId` to start a new thread.
       { "datasetId": "019fe1ff-…", "datasetName": "Reading log", "score": 1, "selected": true, "matchedTerms": [] }
     ]
   },
-  "createdAt": "2026-08-08T15:31:12.3Z"
+  "createdAt": "2026-08-08T15:31:12.3Z",
+  "suggestions": []
 }
 ```
 
@@ -296,7 +297,8 @@ Omit `conversationId` to start a new thread.
 | `origin` | `GeneralKnowledge` `ImportedData` `Both` | What it was grounded in. |
 | `isOnline` | boolean | Whether an online provider actually served it. |
 | `modelUsed` | text | What produced the wording. `local/calculator-v1` marks a figure worked out from every matching row. |
-| `routing.reason` | `UserSelected` `Matched` `GeneralRequested` `NoDatasetsAvailable` `NoRelevantDataset` | Why that scope was searched. |
+| `routing.reason` | `UserSelected` `Matched` `Continued` `GeneralRequested` `NoDatasetsAvailable` `NoRelevantDataset` | Why that scope was searched. `Continued` means the question followed on from the one before, so it went to the same files. |
+| `suggestions` | array of strings | Follow-up questions that would certainly be answered if sent next in the same conversation. Empty unless the answer was a calculated one. |
 
 `citations` contains one entry per passage that was genuinely retrieved and placed in the model's
 context. An answer with no retrieved context returns an **empty array** — never a plausible source.

@@ -31,28 +31,32 @@
               <p class="answer__lead">
                 {{ answer.before }}<mark class="answer__figure">{{ answer.figure }}</mark>{{ answer.after }}
               </p>
-              <div class="answer__scroll">
-                <table class="answer__rows">
-                  <thead>
-                    <tr>
-                      <th scope="col">Row</th>
-                      @for (column of answer.columns; track $index) {
-                        <th scope="col">{{ column }}</th>
-                      }
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (row of answer.rows; track $index) {
+              @if (answer.groups.length > 0) {
+                <app-answer-bars [groups]="answer.groups" />
+              } @else {
+                <div class="answer__scroll">
+                  <table class="answer__rows">
+                    <thead>
                       <tr>
-                        <th scope="row">{{ row.number }}</th>
-                        @for (cell of row.cells; track $index) {
-                          <td>{{ cell }}</td>
+                        <th scope="col">Row</th>
+                        @for (column of answer.columns; track $index) {
+                          <th scope="col">{{ column }}</th>
                         }
                       </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      @for (row of answer.rows; track $index) {
+                        <tr>
+                          <th scope="row">{{ row.number }}</th>
+                          @for (cell of row.cells; track $index) {
+                            <td>{{ cell }}</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
               @if (answer.text) {
                 <p class="message__body muted answer__note">{{ answer.text }}</p>
               }
@@ -66,6 +70,14 @@
 
             @if (message.citations.length === 0 && describeRouting(message.routing); as routing) {
               <p class="muted message__routing">{{ routing }}</p>
+            }
+
+            @if ($last && !chat.sending() && message.suggestions?.length) {
+              <div class="suggestions">
+                @for (suggestion of message.suggestions; track suggestion) {
+                  <button class="suggestions__chip" type="button" (click)="ask(suggestion)">{{ suggestion }}</button>
+                }
+              </div>
             }
           </article>
         }

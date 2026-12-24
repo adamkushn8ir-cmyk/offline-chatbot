@@ -164,14 +164,26 @@ words - and routing scores **coverage**: how much of the question that profile a
 
 Search returns the closest few rows. That is right for quoting and wrong for arithmetic: a total that
 omits the rows search missed looks authoritative and is false. So a question asking for a total,
-average, count, highest or lowest is handled by `DatasetCalculator`, which reads **every** row of the
-table.
+average, median, count, highest or lowest is handled by `DatasetCalculator`, which reads **every** row
+of the table. It can give that figure for each group of rows (by category, by month, by any column),
+say which group is highest, set two periods side by side, and narrow to a run of months or to amounts
+past a limit.
+
+Reading the question and doing the sum are kept apart. `CalculationRequest` turns wording into a
+request without looking at any file: the kind of figure, the period, the grouping word, the limit, and
+the words left over. `DatasetCalculator` then has to account for every one of those against a real
+table: the grouping word must be exactly one column, the leftover words must each match rows or a
+column, the dates must be in one column. If any part cannot be accounted for, there is no figure.
 
 The governing rule is that a wrong figure is worse than no figure. The calculator declines, and the
 question goes to ordinary search instead, whenever:
 
 - a word in the question matches nothing in the file, or uses a qualifier it does not understand
-  ("last month", "except", "more than");
+  ("last week", "except", "trend");
+- a qualifier it does understand is used another way: "last month" is a date, "my last purchase"
+  is not;
+- the question asks to group by something that is not a column, or to compare a period that has no
+  rows, which may be missing from the file rather than empty;
 - two columns could both be the one meant;
 - amounts are in more than one currency;
 - dates such as `04/01/2026` cannot be pinned to day-first or month-first;
@@ -180,6 +192,25 @@ question goes to ordinary search instead, whenever:
 What it does answer always says which rows were counted and what was left out. Online, the figure is
 handed to the model as a finished result with an instruction to repeat it exactly and never to add up
 search results itself.
+
+### Follow-up questions
+
+"And in June?" is not a question on its own. The calculator is given the conversation's earlier
+questions and replays them in order: each one either starts a new request or changes the standing
+one, and anything that is not a calculation clears it. What a follow-up does not mention is kept, so
+after "What did I spend on groceries in May?" it means groceries, in June. Three things keep this from
+answering questions nobody asked:
+
+- Words that narrow the rows are taken from a follow-up only when it is worded as one ("what about
+  transport?"). "Who is Priya?" straight after a total is a new subject, not the total for Priya.
+- A follow-up goes to the files the previous answer came from, through the same ownership gate as
+  files ticked by hand, and is reported as `Continued`. Matching "and by month?" against every file
+  afresh would send it to whichever one happens to say "month".
+- The follow-ups suggested under an answer are each worked out against the table before being
+  offered, and a test asks every one of them.
+
+Nothing about this is stored. The standing request is rebuilt from the messages each time, so a
+conversation reopened next week continues the same way.
 
 ### Upgrade path
 

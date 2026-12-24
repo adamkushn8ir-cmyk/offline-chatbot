@@ -29,6 +29,9 @@ export interface DisplayMessage extends ConversationMessage {
    * without claiming to remember the reasoning.
    */
   readonly routing?: Routing;
+
+  /** Follow-up questions offered with this answer. Like the routing, not kept after a reload. */
+  readonly suggestions?: readonly string[];
 }
 
 /**
@@ -178,6 +181,7 @@ export class ChatStore {
           origin: response.origin,
           citations: response.citations,
           routing: response.routing,
+          suggestions: response.suggestions,
         },
       ]);
 

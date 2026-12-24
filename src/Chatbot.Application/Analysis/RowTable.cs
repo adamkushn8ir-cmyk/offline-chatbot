@@ -91,6 +91,13 @@ internal sealed class RowTable
 
     public DateOnly?[]? Dates(int column) => TableText.TryParseDates([.. _cells.Select(row => row[column])]);
 
+    /// <summary>The table's one column of dates, or null when it has none or more than one.</summary>
+    public DateOnly?[]? OnlyDates()
+    {
+        var columns = Enumerable.Range(0, Columns.Count).Select(Dates).Where(dates => dates is not null).ToList();
+        return columns is [var only] ? only : null;
+    }
+
     /// <summary>Whether any value in the row contains one of the given word forms.</summary>
     public bool RowContains(int row, IReadOnlyCollection<string> forms)
     {

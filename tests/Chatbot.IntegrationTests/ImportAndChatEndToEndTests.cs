@@ -76,6 +76,89 @@ public sealed class ImportAndChatEndToEndTests
     }
 
     [Fact]
+    public async Task AFollowUpQuestion_GoesToTheSameFileAndKeepsWhatWasAsked()
+    {
+        using var user = await _fixture.CreateAuthenticatedClientAsync("follower");
+
+        // Two files, and nothing ticked: each question has to find its own way to the right one.
+        await DatasetIsolationEndToEndTests.UploadAndWaitAsync(user, "spending.csv", ThreeMonthsCsv);
+        await DatasetIsolationEndToEndTests.UploadAndWaitAsync(user, "books.csv", "Title,Author,Rating\nPiranesi,Susanna Clarke,5\nThe Overstory,Richard Powers,4\n");
+        await DatasetIsolationEndToEndTests.UploadAndWaitAsync(user, "lease.md", "# Tenancy agreement\n\nRent is 950 a month, paid on the first of each month. Spend on repairs is the landlord's.\n");
+
+        var first = await AskInAsync(user, "What did I spend on groceries in January?", conversationId: null);
+
+        Assert.StartsWith("Total Amount: 84.21 from 1 row", first.Content, StringComparison.Ordinal);
+        Assert.Contains("And the average?", first.Suggestions);
+
+        // "And in February?" names neither a file nor groceries.
+        var second = await AskInAsync(user, "And in February?", first.ConversationId);
+
+        Assert.StartsWith("Total Amount: 22.75 from 1 row", second.Content, StringComparison.Ordinal);
+        Assert.Equal("ImportedData", second.Origin);
+        Assert.Equal("Matched", first.Routing?.Reason);
+        Assert.Equal("Continued", second.Routing?.Reason);
+
+        var third = await AskInAsync(user, "What about transport?", first.ConversationId);
+
+        Assert.StartsWith("Total Amount: 2.90 from 1 row", third.Content, StringComparison.Ordinal);
+
+        // Every suggestion offered is one the same conversation can then answer.
+        var whole = await AskInAsync(user, "How much did I spend in total?", first.ConversationId);
+
+        Assert.Equal(["And by month?", "And by category?", "And the average?"], whole.Suggestions);
+
+        var byCategory = await AskInAsync(user, "And by category?", first.ConversationId);
+
+        Assert.StartsWith("Total Amount by Category: 486.91 from 8 rows", byCategory.Content, StringComparison.Ordinal);
+        Assert.Contains("- Groceries: 196.96 (3 rows)", byCategory.Content, StringComparison.Ordinal);
+
+        // "By month" must not send it off to the tenancy agreement, which talks about rent per month.
+        var byMonth = await AskInAsync(user, "And by month?", first.ConversationId);
+
+        Assert.StartsWith("Total Amount by month: 486.91 from 8 rows", byMonth.Content, StringComparison.Ordinal);
+
+        // Says how to count but not what, so it is still about spending.
+        var compared = await AskInAsync(user, "Compare January and February", first.ConversationId);
+
+        Assert.StartsWith("Total Amount, February against January: 234.71 lower (-80.4%)", compared.Content, StringComparison.Ordinal);
+        Assert.Equal("Continued", compared.Routing?.Reason);
+
+        // A whole new question is matched afresh, and can land on a different file.
+        var books = await AskInAsync(user, "What is the average rating of my books?", first.ConversationId);
+
+        Assert.StartsWith("Average Rating: 4.50 from 2 rows", books.Content, StringComparison.Ordinal);
+        Assert.Equal("Matched", books.Routing?.Reason);
+    }
+
+    [Fact]
+    public async Task ABreakdownAndAComparison_AreWorkedOutFromEveryRow()
+    {
+        using var user = await _fixture.CreateAuthenticatedClientAsync("comparer");
+
+        var datasetId = await DatasetIsolationEndToEndTests.UploadAndWaitAsync(user, "spending.csv", ThreeMonthsCsv);
+
+        var most = await DatasetIsolationEndToEndTests.AskAsync(user, "What did I spend the most on?", datasetId);
+        var compared = await DatasetIsolationEndToEndTests.AskAsync(user, "Compare January and February spending", datasetId);
+
+        Assert.StartsWith("Highest total Amount by Category: Groceries (196.96 of 486.91) from 8 rows", most.Content, StringComparison.Ordinal);
+        Assert.StartsWith("Total Amount, February against January: 234.71 lower (-80.4%)", compared.Content, StringComparison.Ordinal);
+        Assert.Equal("local/calculator-v1", compared.ModelUsed);
+        Assert.Empty(compared.Suggestions);
+    }
+
+    private static async Task<ChatAnswer> AskInAsync(AuthenticatedClient client, string question, Guid? conversationId)
+    {
+        using var response = await client.Client.PostAsJsonAsync(
+            new Uri("/api/chat", UriKind.Relative),
+            new { message = question, datasetIds = Array.Empty<Guid>(), mode = "Auto", conversationId });
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<ChatAnswer>()
+            ?? throw new InvalidOperationException("The chat endpoint returned no body.");
+    }
+
+    [Fact]
     public async Task AskingInDifferentWordsFromTheFile_StillFindsTheRightRow()
     {
         using var user = await _fixture.CreateAuthenticatedClientAsync("rephraser");
@@ -326,6 +409,19 @@ public sealed class ImportAndChatEndToEndTests
 
         return await user.Client.PostAsync(new Uri("/api/datasets", UriKind.Relative), form);
     }
+
+    /// <summary>January 291.76, February 57.05, March 138.10: 486.91 in all.</summary>
+    private const string ThreeMonthsCsv = """
+        Date,Category,Merchant,Amount,Notes
+        2026-01-04,Groceries,Whole Foods,84.21,Weekly shop
+        2026-01-11,Utilities,City Power,143.55,Electricity
+        2026-01-30,Transport,Northern Rail,64.00,Return ticket
+        2026-02-03,Groceries,Corner Market,22.75,Milk and bread
+        2026-02-14,Dining,Blue Fig Cafe,31.40,Lunch
+        2026-02-20,Transport,Transit Authority,2.90,Subway fare
+        2026-03-02,Groceries,Whole Foods,90.00,Weekly shop
+        2026-03-09,Utilities,City Water,48.10,Water bill
+        """;
 
     private const string ExpensesCsv = """
         Date,Category,Merchant,Amount,Notes

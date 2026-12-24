@@ -83,9 +83,34 @@ public sealed class ChatService : IChatService
         // router works out which of the user's own files - if any - the question is about. A scope
         // it proposes is still only a proposal; retrieval applies the same ownership gate to it as
         // to one the user chose.
+        //
+        // "And in June?" names no file. It is about whichever ones the question before it was
+        // answered from, so it goes to those, through the same gate as files ticked by hand.
+        var earlierQuestions = history.Where(turn => turn.Role == MessageRole.User).Select(turn => turn.Content).ToList();
+        var asked = CalculationRequest.Resolve(
+            earlierQuestions,
+            message,
+            DateOnly.FromDateTime(now.UtcDateTime),
+            out var continues);
+
+        var continued = continues
+            && command.DatasetIds.Count == 0
+            && command.Preference == ChatModePreference.Auto
+            && conversation.ActiveDatasetIds.Count > 0;
+
         var route = await _router
-            .RouteAsync(message, command.DatasetIds, command.Preference, userId, cancellationToken)
+            .RouteAsync(
+                asked?.RoutingText ?? message,
+                continued ? conversation.ActiveDatasetIds : command.DatasetIds,
+                command.Preference,
+                userId,
+                cancellationToken)
             .ConfigureAwait(false);
+
+        if (continued && route.Reason == DatasetRouteReason.UserSelected)
+        {
+            route = route with { Reason = DatasetRouteReason.Continued };
+        }
 
         conversation.SetActiveDatasets(route.DatasetIds, now);
 
@@ -95,7 +120,9 @@ public sealed class ChatService : IChatService
         // A question asking for a figure is worked out from every matching row. Only when that is
         // not possible does it fall to search, which returns the closest few.
         var calculation = route.HasScope
-            ? await _calculator.TryCalculateAsync(message, route.DatasetIds, userId, cancellationToken).ConfigureAwait(false)
+            ? await _calculator
+                .TryCalculateAsync(message, earlierQuestions, route.DatasetIds, userId, cancellationToken)
+                .ConfigureAwait(false)
             : null;
 
         var context = calculation is not null
@@ -150,7 +177,10 @@ public sealed class ChatService : IChatService
             servedOnline,
             assistantMessage.Citations,
             route,
-            assistantMessage.CreatedAt);
+            assistantMessage.CreatedAt)
+        {
+            Suggestions = calculation?.FollowUps ?? [],
+        };
     }
 
     /// <summary>

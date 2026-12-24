@@ -154,6 +154,29 @@
   }
 }
 
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.suggestions__chip {
+  padding: 0.32rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: currentColor;
+  }
+}
+
 .answer__note {
   margin-top: 0.6rem;
   font-size: 0.88rem;

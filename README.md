@@ -14,7 +14,39 @@ The yellow is the whole idea. Anything highlighted came out of your own files. P
 
 <img src="docs/images/answer.webp" alt="Total Amount: 158.44 from 4 rows, with the four rows in a table" width="100%">
 
-Language models are bad at adding up. So totals, averages, counts, highest and lowest are calculated from every matching row, and the rows are listed underneath so you can check. If a figure can't be certain, it shows you the rows and leaves the figure out.
+Language models are bad at adding up. So totals, averages, medians, counts, highest and lowest are calculated from every matching row, and the rows are listed underneath so you can check. If a figure can't be certain, it shows you the rows and leaves the figure out.
+
+## Break it down, then keep asking
+
+<img src="docs/images/follow.webp" alt="Asking what was spent the most on: a bar for each category, with Utilities picked out. Pressing 'And by month?' splits the same question by month. Then 'Compare March and April' gives both totals and the gap between them" width="100%">
+
+"What did I spend the most on?" gets a bar for every category. Press **And by month?** and the same question is split by month. Then "Compare March and April", which never says what to compare, because the conversation already has.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/most.webp" alt="Highest total Amount by Category: Utilities, 1,028.77 of 3,097.68, with a bar for each of five categories"></td>
+<td width="50%"><img src="docs/images/compare.webp" alt="Total Amount, April against March: 12.71 lower, minus 2.3%, with a bar for each month"></td>
+</tr>
+<tr>
+<td><b>Groups.</b> By category, merchant, month or any other column.</td>
+<td><b>Two periods.</b> Side by side, with the gap between them.</td>
+</tr>
+</table>
+
+| Ask | It works out |
+|---|---|
+| What did I spend the most on? | A total for each category, and which is highest |
+| How much did I spend each month? | A figure for every month, in order |
+| What did I spend on groceries by merchant? | The same, for any column in the file |
+| Compare March and April spending | Both totals, the difference and the percentage |
+| What did I spend between March and May? | A run of months. Also "since March", "last month", "this year" |
+| How many purchases were over £100? | Only the rows past a limit |
+| What is the median amount? | The middle value |
+| And in June? &nbsp;·&nbsp; What about transport? | The last question again, with that one thing changed |
+
+Under an answer are the follow-ups that file can certainly take. Each one is checked before it is offered.
+
+The rule from before still holds. "Last week", "the most and the least", a month with no rows to compare against: anything that can't be read with certainty gets no figure.
 
 ## What it does
 
@@ -171,8 +203,8 @@ in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Tests
 
 ```bash
-dotnet test                                  # 151 unit + 20 integration
-cd src/Chatbot.Web && npm test -- --watch=false   # 44 frontend
+dotnet test                                  # 221 unit + 22 integration
+cd src/Chatbot.Web && npm test -- --watch=false   # 54 frontend
 ```
 
 The integration suite drives the full stack over HTTP against a real PostgreSQL — including the

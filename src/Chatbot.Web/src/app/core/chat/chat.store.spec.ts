@@ -21,6 +21,7 @@ function answer(overrides: Partial<ChatResponse> = {}): ChatResponse {
     citations: [],
     routing: { reason: 'NoRelevantDataset', considered: [] },
     createdAt: '2026-03-14T09:30:00Z',
+    suggestions: [],
     ...overrides,
   };
 }
@@ -124,6 +125,15 @@ describe('ChatStore', () => {
     // A routed scope is not written back into the picker: each question is routed on its own
     // terms, and pinning the selection would turn one automatic choice into a permanent filter.
     expect(datasets.setSelection).not.toHaveBeenCalled();
+  });
+
+  it('keeps the follow-ups the server offered with the answer they came with', async () => {
+    api.sendMessage.mockResolvedValue(answer({ suggestions: ['And by month?', 'And the average?'] }));
+
+    const store = TestBed.inject(ChatStore);
+    await store.send('How much did I spend?');
+
+    expect(store.messages()[1]?.suggestions).toEqual(['And by month?', 'And the average?']);
   });
 
   it('labels the answer with what the server actually did, not what was requested', async () => {

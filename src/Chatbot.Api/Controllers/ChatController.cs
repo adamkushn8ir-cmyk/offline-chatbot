@@ -84,5 +84,6 @@ public sealed class ChatController : ControllerBase
                 candidate.Score,
                 candidate.Selected,
                 candidate.MatchedTerms))]),
-        result.CreatedAt);
+        result.CreatedAt,
+        result.Suggestions);
 }

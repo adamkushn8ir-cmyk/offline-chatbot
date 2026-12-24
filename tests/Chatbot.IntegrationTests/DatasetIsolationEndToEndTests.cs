@@ -211,7 +211,14 @@ internal sealed record ChatAnswer(
     string Mode,
     string Origin,
     bool IsOnline,
-    IReadOnlyList<ChatCitation> Citations);
+    IReadOnlyList<ChatCitation> Citations)
+{
+    public IReadOnlyList<string> Suggestions { get; init; } = [];
+
+    public ChatRouting? Routing { get; init; }
+}
+
+internal sealed record ChatRouting(string Reason);
 
 internal sealed record ChatCitation(
     Guid DatasetId,
