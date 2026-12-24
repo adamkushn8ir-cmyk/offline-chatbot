@@ -68,6 +68,29 @@ public sealed class DatasetRouterTests
              """);
     }
 
+    [Theory]
+    [InlineData("What did I spend on groceries in May?", "Household expenses")]
+    [InlineData("When do I get my deposit back?", "Flat lease")]
+    [InlineData("Which month did I spend the most on utilities?", "Household expenses")]
+    [InlineData("What is a mortgage?", null)]
+    public async Task RouteAsync_IgnoresWordsForWhenThatNoFileUses(string question, string? expected)
+    {
+        // Three files that all talk about paying for things, none of which writes a month as a word.
+        var datasets = await RoutingCorpusBuilder.BuildAsync(
+            UserId,
+            [
+                ("Household expenses", "spending.csv", "Date,Category,Merchant,Amount\n2026-05-01,Groceries,Corner Market,6.77\n2026-05-23,Utilities,City Power,121.80\n"),
+                ("Training log", "runs.csv", "Date,Session,Minutes\n2026-05-03,Long run,96\n"),
+                ("Flat lease", "lease.md", "# Rent\n\nRent is paid on the first working day.\n\n# Deposit\n\nThe deposit is held in a protected scheme.\n"),
+            ]).ConfigureAwait(true);
+        var repository = Substitute.For<IDatasetRepository>();
+        repository.ListAsync(UserId, Arg.Any<CancellationToken>()).Returns(datasets);
+
+        var route = await RouterFor(repository).RouteAsync(question, [], ChatModePreference.Auto, UserId, CancellationToken.None);
+
+        Assert.Equal(expected is null ? [] : [expected], NamesOf(route, datasets));
+    }
+
     [Fact]
     public async Task RouteAsync_WhenNothingMatches_SaysSoRatherThanGuessing()
     {

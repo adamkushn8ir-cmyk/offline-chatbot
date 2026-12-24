@@ -153,6 +153,19 @@ internal static class RoutingCorpus
         new("Which is my longest run?",
             [WorkoutsName],
             "'run' plus a superlative; belongs to the training log, not to expenses."),
+
+        // Dates in a file are numbers, so a month typed as a word is in none of them.
+        new("What did I spend on groceries in May?",
+            [ExpensesName],
+            "About groceries. The month says when, and no file spells it out."),
+
+        new("When do I get my deposit back?",
+            [LeaseName],
+            "'deposit' is a section heading; 'back' is just how people ask."),
+
+        new("Which month did I spend the most on utilities?",
+            [ExpensesName],
+            "About spending on utilities. 'month' and 'most' shape the question."),
     ];
 
     /// <summary>Every file in the corpus, paired with the dataset name it is imported under.</summary>

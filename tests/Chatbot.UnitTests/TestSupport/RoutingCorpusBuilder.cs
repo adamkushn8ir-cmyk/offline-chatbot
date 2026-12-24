@@ -27,14 +27,18 @@ namespace Chatbot.UnitTests.TestSupport;
 /// </remarks>
 internal static class RoutingCorpusBuilder
 {
-    public static async Task<IReadOnlyList<Dataset>> BuildAsync(Guid userId)
+    public static Task<IReadOnlyList<Dataset>> BuildAsync(Guid userId) => BuildAsync(userId, RoutingCorpus.Files);
+
+    public static async Task<IReadOnlyList<Dataset>> BuildAsync(
+        Guid userId,
+        IReadOnlyList<(string DatasetName, string FileName, string Content)> files)
     {
         var chunker = new TextChunker(TestOptions.Retrieval());
         var embeddings = new LocalHashingEmbeddingGenerator();
         var clock = new FixedClock();
-        var datasets = new List<Dataset>(RoutingCorpus.Files.Count);
+        var datasets = new List<Dataset>(files.Count);
 
-        foreach (var (datasetName, fileName, content) in RoutingCorpus.Files)
+        foreach (var (datasetName, fileName, content) in files)
         {
             var imported = await ImportAsync(fileName, content).ConfigureAwait(false);
             var profile = new DatasetProfileAccumulator();

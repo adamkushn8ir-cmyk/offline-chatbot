@@ -1,3 +1,4 @@
+using System.Globalization;
 using Chatbot.Application.Abstractions.Ai;
 using Chatbot.Application.Abstractions.Persistence;
 using Chatbot.Application.Configuration;
@@ -83,6 +84,23 @@ public sealed class DatasetRouter : IDatasetRouter
     /// it is wrong - "milk and bread" becomes two fragments that both point at the same dataset.
     /// </remarks>
     private static readonly string[] ClauseSeparators = [" and ", " also ", " as well as ", ";"];
+
+    /// <summary>
+    /// Words that say when, or shape the request, rather than what it is about.
+    /// </summary>
+    /// <remarks>
+    /// "What did I spend on groceries in May?" is about groceries. A file of dates written as
+    /// 2026-05-14 never contains the word "May", so counting it as an unmet part of the question
+    /// turned away exactly the file that could answer. These count when some file does use them -
+    /// a January heading is still evidence - and are otherwise left out of the sum.
+    /// </remarks>
+    private static readonly HashSet<string> CircumstanceWords = new(StringComparer.Ordinal)
+    {
+        "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+        "november", "december", "month", "months", "year", "years", "week", "weeks", "today", "yesterday",
+        "last", "next", "since", "before", "after", "during", "most", "least", "total", "average", "altogether",
+        "overall", "ever", "back", "each", "every",
+    };
 
     private readonly IDatasetRepository _datasets;
     private readonly IEmbeddingGenerator _embeddings;
@@ -286,7 +304,10 @@ public sealed class DatasetRouter : IDatasetRouter
             // no dataset keep their full weight and stay in the denominator, which is what makes a
             // question about something the user never imported score low everywhere instead of
             // being quietly rescored against the little it happened to match.
-            weights[c] = Math.Log(1 + (indexes.Count / (1.0 + documentFrequency[c])));
+            // A month or a "most" that no file mentions is the exception: see CircumstanceWords.
+            weights[c] = documentFrequency[c] == 0 && IsCircumstance(concepts[c].Term)
+                ? 0
+                : Math.Log(1 + (indexes.Count / (1.0 + documentFrequency[c])));
             totalWeight += weights[c];
         }
 
@@ -459,6 +480,10 @@ public sealed class DatasetRouter : IDatasetRouter
 
         return usable.Count == 0 ? [] : usable;
     }
+
+    private static bool IsCircumstance(string term) =>
+        CircumstanceWords.Contains(term)
+        || (term.Length == 4 && int.TryParse(term, NumberStyles.None, CultureInfo.InvariantCulture, out var year) && year is >= 1900 and <= 2100);
 
     private static double CosineSimilarity(float[] left, float[] right)
     {
