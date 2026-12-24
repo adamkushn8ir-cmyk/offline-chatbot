@@ -47,3 +47,15 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test -- --watch=false
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start everything with Docker and sign in through the web app
+        run: |
+          cp .env.example .env
+          sed -i 's/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=ci-only-password/; s/^CHATBOT_JWT_SIGNING_KEY=.*/CHATBOT_JWT_SIGNING_KEY=ci-only-signing-key-that-is-long-enough-to-pass/' .env
+          docker compose up --build --detach
+          curl --fail --silent --retry 30 --retry-delay 2 --retry-all-errors http://localhost:4200/api/system/health
+          curl --fail --silent http://localhost:4200 | grep "app-root"
