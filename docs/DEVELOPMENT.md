@@ -113,9 +113,9 @@ npx prettier --write .          # format
 
 | Suite | Count | Runtime | Needs |
 | --- | --- | --- | --- |
-| `Chatbot.UnitTests` | 144 | ~1 s | nothing |
+| `Chatbot.UnitTests` | 151 | ~1 s | nothing |
 | `Chatbot.IntegrationTests` | 20 | ~6 s | PostgreSQL (a container by default) |
-| `Chatbot.Web` (vitest) | 37 | ~1 s | nothing |
+| `Chatbot.Web` (vitest) | 42 | ~1 s | nothing |
 
 ### Running the integration suite without Docker
 

@@ -2,41 +2,62 @@
 
 [![Tests](https://github.com/adamkushn8ir-cmyk/offline-chatbot/actions/workflows/tests.yml/badge.svg)](https://github.com/adamkushn8ir-cmyk/offline-chatbot/actions/workflows/tests.yml)
 
-![Asking what was spent on groceries: the chat shows the exact total and the rows it came from](docs/images/chat.png)
+**Ask your own files questions, with no internet connection. Every answer shows the rows it came from.**
 
-Import your own files — spreadsheets, exports, documents — and ask questions about them in plain
-language. Every answer that draws on your data says exactly which row or page it came from, and
-the whole thing keeps working when you have no internet connection.
+<img src="docs/images/demo.webp" alt="Asking what was spent on groceries in May: the answer is 158.44, with the four rows it was added up from. Then asking 'Can I have a dog?', answered from the tenancy agreement" width="100%">
 
-Offline is not a degraded mode here. Importing, indexing, searching and answering from your own
-files all run locally with no network call of any kind. A connection only adds the ability to
-answer general-knowledge questions that have nothing to do with your data.
+Nobody picked a file in that clip. The first question went to a spreadsheet of expenses and the second to a tenancy agreement, because the app worked out which one each was about.
 
----
+The yellow is the whole idea. Anything highlighted came out of your own files, and you can press it to see the original.
+
+## Exact figures, not guesses
+
+<img src="docs/images/answer.webp" alt="The total Amount is 158.44, from 4 rows in Household expenses, with the four rows in a table" width="100%">
+
+Language models are bad at adding up. So totals, averages, counts, highest and lowest are calculated from every matching row, and the rows are listed underneath so you can check. If a figure can't be certain, it shows you the rows and leaves the figure out.
 
 ## What it does
 
-- **Import** CSV, TSV, JSON, JSON Lines, TXT, Markdown, PDF, DOCX and XLSX.
-- **Index** each file into retrievable chunks that remember where they came from — the row
-  number, the page number, the section heading.
-- **Answer** questions against the datasets you select, and cite the passages used.
-- **Find the right file itself.** Ask a question and it works out which of your files it is about,
-  then tells you why it chose that one.
-- **Work out exact figures.** Totals, averages, counts, highest and lowest come from every matching
-  row, not just the closest few. If a figure can't be certain, it shows the rows instead.
-- **Say what it did.** Every reply is labelled: online or offline, from your data or from general
-  knowledge. An answer that used no data of yours shows no sources, rather than a plausible one.
-- **Isolate** your data completely. A dataset belongs to one account, and no request from anyone
-  else can reach it — enforced in the query, not just in the UI.
+<table>
+<tr>
+<td width="50%"><img src="docs/images/lease.webp" alt="Can I have a dog? answered with a quote from the tenancy agreement"></td>
+<td width="50%"><img src="docs/images/data.webp" alt="The data page, with three imported files ready"></td>
+</tr>
+<tr>
+<td><b>Quotes your documents.</b> With no AI model set up, it finds the passage and gives it to you word for word.</td>
+<td><b>Reads what you have.</b> CSV, TSV, JSON, JSON Lines, TXT, Markdown, PDF, DOCX and XLSX.</td>
+</tr>
+<tr>
+<td><img src="docs/images/longest.webp" alt="What was my longest distance? answered 16.1 km from a training log"></td>
+<td><img src="docs/images/dark.webp" alt="The same grocery answer in dark mode"></td>
+</tr>
+<tr>
+<td><b>Finds the right file.</b> It says which one it chose. Tick a file yourself if you'd rather decide.</td>
+<td><b>Dark mode</b>, and it works on a phone.</td>
+</tr>
+</table>
 
-## What it deliberately does not do
+- **Says where an answer came from.** Every reply is labelled: from your data or general knowledge, online or offline.
+- **Never invents a source.** One appears only if the search really returned it.
+- **Keeps accounts apart.** A file belongs to one account, and that's enforced in the database query as well as on the screen.
+- **Works without a connection.** Importing, searching and answering from your files make no network calls. Going online only adds general questions that aren't about your data.
 
-- Store your API key, database password or any other secret in the browser.
-- Search across accounts. Every search names the datasets it covers, and all of them must be yours;
-  the code has no way to express an unscoped search.
-- Invent a citation. A source appears only if the retrieval stage genuinely returned it.
+## How a question is answered
 
----
+```mermaid
+flowchart TD
+    Q([Your question]) --> R{Which file<br>is it about?}
+    R -->|none of them| S[Say so]
+    R -->|this one| K{Does it need<br>a figure?}
+    K -->|yes| C[Work it out from<br>every matching row]
+    K -->|no| P[Find the closest<br>passages]
+    C --> A([Answer, with its rows])
+    P --> M{Is a model<br>available?}
+    M -->|yes| W[Write an answer<br>from the passages]
+    M -->|no| X[Quote them<br>word for word]
+    W --> A
+    X --> A
+```
 
 ## Quick start
 
@@ -106,9 +127,9 @@ The API applies its own migrations on start-up, so there is no separate database
 ### 3. Try it
 
 1. Create an account.
-2. Go to **Data** and import a file — a bank export or any CSV works well.
+2. Go to **Data** and import a file. There are three to play with in [`samples/`](samples).
 3. Wait for it to reach **Ready** (a few seconds for a normal file).
-4. Go to **Chat** and ask something about it, such as *"What did I spend on groceries in January?"*
+4. Go to **Chat** and ask something about it, such as *"What did I spend on groceries in May?"*
 
 Every answer grounded in your file lists its sources underneath. Click one to see the exact text
 it came from.
@@ -150,8 +171,8 @@ in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Tests
 
 ```bash
-dotnet test                                  # 144 unit + 20 integration
-cd src/Chatbot.Web && npm test -- --watch=false   # 37 frontend
+dotnet test                                  # 151 unit + 20 integration
+cd src/Chatbot.Web && npm test -- --watch=false   # 42 frontend
 ```
 
 The integration suite drives the full stack over HTTP against a real PostgreSQL — including the
