@@ -79,8 +79,12 @@ import { DatasetStore } from '../../../core/datasets/dataset.store';
     }
 
     .picker__heading {
-      font-size: 1rem;
-      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
     }
 
     .picker__clear {

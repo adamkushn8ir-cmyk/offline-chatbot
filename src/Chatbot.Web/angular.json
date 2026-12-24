@@ -30,9 +30,6 @@
               }
             ],
             "styles": [
-              "@fontsource-variable/schibsted-grotesk/index.css",
-              "@fontsource/ibm-plex-mono/400.css",
-              "@fontsource/ibm-plex-mono/600.css",
               "src/styles.scss"
             ],
             "outputPath": "dist/chatbot-web"

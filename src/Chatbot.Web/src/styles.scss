@@ -1,77 +1,68 @@
 /* Global styles.
-   A small set of design tokens rather than a framework: this application has one visual language
-   and a handful of screens, and a token layer keeps light and dark consistent without pulling in
-   a dependency the whole build has to carry. */
+   A small set of design tokens rather than a framework. The values are the house style: the same
+   grounds, lime, lettering and shapes as the other projects, so everything reads as one family. */
+
+@font-face { font-family: 'Figtree'; font-weight: 300 900; font-display: swap; src: url('/fonts/figtree-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-display: swap; src: url('/fonts/barlow-condensed-600-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; font-display: swap; src: url('/fonts/geist-mono-latin.woff2') format('woff2'); }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  --surface-page: #eceeed;
-  --surface-raised: #ffffff;
-  --surface-sunken: #e2e5e4;
-  --surface-inverse: #14181a;
+  /* The house style. */
+  --surface-0: #051912;
+  --surface-1: #071d16;
+  --surface-2: #0a2a20;
+  --surface-3: #0e3b2e;
+  --surface-sunken: #04140f;
+  --line: #164233;
+  --line-strong: #348a65;
+  --text: #f2faf6;
+  --text-muted: #a8bfb4;
+  --text-disabled: #557a69;
+  --accent: #c1ff72;
+  --accent-hover: #d3ff96;
+  --accent-wash: rgba(193, 255, 114, 0.14);
+  --on-accent: #0b1a08;
+  --positive: #8fdc5a;
+  --caution: #f0b429;
+  --negative: #ff8a80;
+  --wash: rgba(242, 250, 246, 0.12);
+  --wash-faint: rgba(242, 250, 246, 0.08);
 
-  --border-subtle: #d6dad9;
-  --border-strong: #aab2b0;
-
-  --text-primary: #14181a;
-  --text-secondary: #56605f;
-  --text-inverse: #f3f6f5;
-
-  --accent: #14181a;
-  --accent-hover: #30383b;
-  --accent-soft: #dfe4e2;
-  --on-accent: #ffffff;
+  /* The names this app's components use, set from it. */
+  --surface-page: var(--surface-1);
+  --surface-raised: var(--surface-2);
+  --surface-inverse: var(--surface-3);
+  --border-subtle: var(--line);
+  --border-strong: var(--line-strong);
+  --text-primary: var(--text);
+  --text-secondary: var(--text-muted);
+  --text-inverse: var(--text);
+  --accent-soft: var(--accent-wash);
 
   /* The highlighter: only ever used on something that came out of the user's own files. */
-  --mark: #ffe94a;
-  --mark-soft: #fff7bf;
-  --on-mark: #14181a;
+  --mark: var(--accent);
+  --mark-soft: var(--accent-wash);
+  --on-mark: var(--on-accent);
 
-  --positive: var(--text-primary);
-  --positive-soft: var(--accent-soft);
-  --warning: #7a4a00;
-  --warning-soft: #fbe6c2;
-  --danger: #a92317;
-  --danger-soft: #fbe3df;
+  --positive-soft: rgba(143, 220, 90, 0.14);
+  --warning: var(--caution);
+  --warning-soft: rgba(240, 180, 41, 0.14);
+  --danger: var(--negative);
+  --danger-soft: rgba(255, 138, 128, 0.14);
 
-  --radius-sm: 6px;
+  --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
 
-  --shadow-sm: none;
-  --shadow-md: 0 10px 30px rgb(20 24 26 / 18%);
+  --shadow-sm: inset 0 1px 0 rgba(214, 247, 232, 0.05), 0 1px 2px rgba(0, 0, 0, 0.24), 0 6px 16px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.36);
 
-  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface-page: #101314;
-    --surface-raised: #191d1f;
-    --surface-sunken: #242a2c;
-    --surface-inverse: #080a0b;
-
-    --border-subtle: #2a3133;
-    --border-strong: #4a5558;
-
-    --text-primary: #eef2f1;
-    --text-secondary: #a0abaa;
-    --text-inverse: #f3f6f5;
-
-    --accent: #ffe94a;
-    --accent-hover: #fff07f;
-    --accent-soft: #2a3133;
-    --on-accent: #14181a;
-
-    --mark-soft: #37340f;
-
-    --warning: #f0c987;
-    --warning-soft: #3a2c14;
-    --danger: #ffa79c;
-    --danger-soft: #40201c;
-  }
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 * {
@@ -90,6 +81,8 @@ body {
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.55;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -103,9 +96,12 @@ h4 {
 }
 
 h1 {
-  font-size: 2.1rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 
 h2 {
@@ -143,17 +139,20 @@ select {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.55rem 1rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  min-height: 36px;
+  padding: 0 1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
-  font-size: 0.95rem;
-  transition: background 120ms ease;
+  font-size: 0.9rem;
+  transition: background 140ms ease, box-shadow 140ms ease;
 
   &:hover:not(:disabled) {
+    border-color: var(--accent-hover);
     background: var(--accent-hover);
+    box-shadow: 0 0 0 4px var(--accent-wash);
   }
 
   &:disabled {
@@ -163,12 +162,15 @@ select {
 }
 
 .button--secondary {
-  background: var(--surface-raised);
+  background: var(--surface-0);
   border-color: var(--border-strong);
   color: var(--text-primary);
+  font-weight: 500;
 
   &:hover:not(:disabled) {
-    background: var(--surface-sunken);
+    border-color: var(--border-strong);
+    background: var(--surface-3);
+    box-shadow: none;
   }
 }
 
@@ -176,20 +178,26 @@ select {
   background: transparent;
   border-color: transparent;
   color: var(--text-secondary);
+  font-weight: 500;
 
   &:hover:not(:disabled) {
-    background: var(--surface-sunken);
+    border-color: transparent;
+    background: var(--wash-faint);
     color: var(--text-primary);
+    box-shadow: none;
   }
 }
 
 .button--danger {
   background: transparent;
-  border-color: var(--border-strong);
+  border-color: var(--danger);
   color: var(--danger);
+  font-weight: 500;
 
   &:hover:not(:disabled) {
+    border-color: var(--danger);
     background: var(--danger-soft);
+    box-shadow: none;
   }
 }
 
@@ -200,8 +208,11 @@ select {
 }
 
 .field__label {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -209,8 +220,8 @@ select {
   width: 100%;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
 
   &:focus {
     border-color: var(--accent);
@@ -244,7 +255,7 @@ select {
 .card {
   background: var(--surface-raised);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
 }
 

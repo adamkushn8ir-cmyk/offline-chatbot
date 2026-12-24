@@ -15,40 +15,30 @@
   flex-direction: column;
   gap: 1rem;
   padding: 1rem;
-  background: var(--surface-inverse);
-  color: var(--text-inverse);
+  border-right: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+  color: var(--text-primary);
   overflow: hidden;
-
-  /* The sidebar is dark in both themes, so its own tokens are set here once. */
-  --text-primary: #f3f6f5;
-  --text-secondary: #a3aeac;
-  --surface-sunken: #262d30;
-  --border-subtle: #2c3437;
-  --accent-soft: #262d30;
-  --accent: #ffe94a;
-  --accent-hover: #fff07f;
-  --on-accent: #14181a;
-  --danger: #ffa79c;
 }
 
 .sidebar__brand {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.25rem 0.35rem 0.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  padding: 0.35rem 0.35rem 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .sidebar__mark {
-  padding: 0.05rem 0.3rem;
-  border-radius: 3px;
-  background: var(--mark);
-  color: var(--on-mark);
+  color: inherit;
 }
 
 .sidebar__title {
-  font-size: 1.2rem;
+  font-size: 26px;
+  line-height: 1;
 }
 
 .sidebar__new {
@@ -103,7 +93,11 @@
 
 .sidebar__heading {
   padding: 0 0.6rem;
-  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -257,6 +251,6 @@
     inset: 0;
     z-index: 10;
     border: 0;
-    background: rgb(16 24 40 / 45%);
+    background: rgb(0 0 0 / 50%);
   }
 }

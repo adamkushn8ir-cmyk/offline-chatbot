@@ -8,7 +8,7 @@
 
 Nobody picked a file in that clip. The first question went to a spreadsheet of expenses and the second to a tenancy agreement, because the app worked out which one each was about.
 
-The yellow is the whole idea. Anything highlighted came out of your own files. Press a source to see the original words.
+The green highlight is the whole idea. Anything highlighted came out of your own files. Press a source to see the original words.
 
 ## Exact figures, not guesses
 
@@ -61,11 +61,11 @@ The rule from before still holds. "Last week", "the most and the least", a month
 </tr>
 <tr>
 <td><img src="docs/images/longest.webp" alt="What was my longest distance? answered 16.1 km from a training log"></td>
-<td><img src="docs/images/dark.webp" alt="The same grocery answer in dark mode"></td>
+<td><img src="docs/images/phone.webp" alt="The grocery answer on a phone-sized screen"></td>
 </tr>
 <tr>
 <td><b>Finds the right file.</b> It says which one it chose. Tick a file yourself if you'd rather decide.</td>
-<td><b>Dark mode</b>, and it works on a phone.</td>
+<td><b>Works on a phone.</b> The same screens, one column.</td>
 </tr>
 </table>
 
@@ -231,3 +231,9 @@ The settings worth knowing about:
 With no local model configured, offline answers come from a built-in extractive responder: it
 finds the passages that match your question and quotes them verbatim. Less fluent than a model,
 but it never states anything your files do not say.
+
+The typefaces are Figtree, Barlow Condensed and Geist Mono, each under the SIL Open Font License: [FONTS.txt](FONTS.txt).
+
+---
+
+<sub>More of my projects, all built to the same look: [FrontierForge](https://github.com/adamkushn8ir-cmyk/frontierforge) · [Nightshift](https://github.com/adamkushn8ir-cmyk/nightshift) · [Lodestone](https://github.com/adamkushn8ir-cmyk/lodestone) · [Yardstick](https://github.com/adamkushn8ir-cmyk/yardstick) · [Tidemark](https://github.com/adamkushn8ir-cmyk/tidemark) · [Baseline Studio](https://github.com/adamkushn8ir-cmyk/baseline-studio)</sub>
