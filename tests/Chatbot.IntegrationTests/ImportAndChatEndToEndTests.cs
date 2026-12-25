@@ -396,6 +396,53 @@ public sealed class ImportAndChatEndToEndTests
         Assert.DoesNotContain("Npgsql", body, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task AQuestionThatNamesNothingInTheFile_StillFindsTheFileByWhatItHolds()
+    {
+        using var user = await _fixture.CreateAuthenticatedClientAsync("payer");
+
+        // Two files, and nobody ticks either. "Was I charged twice?" has no word in common with any
+        // row, so the file is found by its columns: who was paid, and how much.
+        await DatasetIsolationEndToEndTests.UploadAndWaitAsync(user, "runs.csv", "Date,Session,Distance km\n2026-01-03,Run,8.2\n2026-01-09,Run,10.1\n");
+        await DatasetIsolationEndToEndTests.UploadAndWaitAsync(user, "spending.csv", PaymentsCsv);
+
+        var twice = await AskLeavingTheChoiceToTheAppAsync(user, "Was I charged twice?");
+        var monthly = await AskLeavingTheChoiceToTheAppAsync(user, "What are my subscriptions?");
+
+        Assert.StartsWith("Charged twice: 27.43 charged again from 2 rows", twice.Content, StringComparison.Ordinal);
+        Assert.Equal([6, 7], twice.Citations.Select(citation => citation.RowNumber));
+        Assert.All(twice.Citations, citation => Assert.Equal("spending.csv", citation.SourceFile));
+        Assert.Equal("ImportedData", twice.Origin);
+        Assert.Equal(["What do I pay every month?"], twice.Suggestions);
+        Assert.StartsWith("Paid every month: 1 found, 9.99 a month from 4 rows", monthly.Content, StringComparison.Ordinal);
+        Assert.Contains("- StreamBox: 9.99 (4 rows)", monthly.Content, StringComparison.Ordinal);
+        Assert.Equal(["Was I charged twice?"], monthly.Suggestions);
+    }
+
+    /// <summary>Asks with no file ticked and no mode chosen, which is how the page asks by default.</summary>
+    private static async Task<ChatAnswer> AskLeavingTheChoiceToTheAppAsync(AuthenticatedClient user, string question)
+    {
+        using var response = await user.Client.PostAsJsonAsync(
+            new Uri("/api/chat", UriKind.Relative),
+            new { message = question, datasetIds = Array.Empty<Guid>(), mode = "Auto" });
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<ChatAnswer>()
+            ?? throw new InvalidOperationException("The chat endpoint returned no body.");
+    }
+
+    private const string PaymentsCsv = """
+        Date,Category,Merchant,Amount
+        2026-01-03,Subscriptions,StreamBox,9.99
+        2026-02-03,Subscriptions,StreamBox,9.99
+        2026-03-03,Subscriptions,StreamBox,9.99
+        2026-03-20,Groceries,Corner Market,12.80
+        2026-04-03,Subscriptions,StreamBox,9.99
+        2026-04-11,Eating out,Olive & Thyme,27.43
+        2026-04-11,Eating out,Olive & Thyme,27.43
+        """;
+
     private static async Task<HttpResponseMessage> UploadAsync(
         AuthenticatedClient user,
         string fileName,

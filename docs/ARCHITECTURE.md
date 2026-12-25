@@ -193,6 +193,39 @@ What it does answer always says which rows were counted and what was left out. O
 handed to the model as a finished result with an instruction to repeat it exactly and never to add up
 search results itself.
 
+### Looking through payments
+
+Three questions ask for no figure: what is paid every month, what was charged twice, and what cost
+more than usual. They are answered by the same calculator under the same rule. Each answer is a
+statement about the rows that is true by construction, and says in its first line what was looked for:
+
+- **Paid every month**: one charge to a payee in each month, for three months or more with none
+  missed, the days all within a week of one another. The amount is not part of the rule, because an
+  electricity bill is a monthly payment whatever it comes to. A payee with no charge in the file's last
+  month is reported as stopped, with the month it was last paid, unless its day in that month has not
+  come round yet.
+- **Charged twice**: the same payee, the same amount, the same day.
+- **More than usual**: for a payee with four charges or more, a charge over one and a half times the
+  median and more than three median absolute deviations above it. Both tests are needed. The first
+  alone flags every payee whose prices vary; the second alone flags a penny on a fixed subscription.
+
+The table has to say who was paid, when, and how much, in one column each. Banks rarely make that
+simple, so three things are settled before giving up. A running balance is set aside. Where money out
+and money in have a column each, the payments are the column going out, and beside "Local amount" the
+payment is the column plainly called "Amount". Where there is a "Name" and a "Description", the payee
+is the name, since a card machine's description changes from one charge to the next and would make one
+payee look like several. The account's own name is on every row and is nobody paid. Past that, two
+columns that could each be the payee or the amount mean no answer, as with any other figure. Money
+coming in is left out: whichever sign most rows carry is taken as spending.
+
+A figure that can be worked out still comes first, so "what did I pay in subscriptions in May?" is a
+total. A question that narrows to a month, or that could be two of the three, is not guessed at.
+
+"Was I charged twice?" has no word in common with any row, so there is nothing for the router to match
+it to. For these questions the router is given what such a file must hold instead of the question:
+money paid, a column of payees, or a description. A file with only a description is selected too, and
+is then ruled out by having no payments in it.
+
 ### Follow-up questions
 
 "And in June?" is not a question on its own. The calculator is given the conversation's earlier

@@ -49,6 +49,9 @@ public static class QueryExpansionLexicon
          "outgoing", "outgoings", "payment", "paid", "pay", "purchase", "bill", "billed", "amount",
          "budget"],
 
+        // Who the money went to. A file calls this whatever its bank or its owner did.
+        ["payee", "merchant", "vendor", "supplier", "retailer", "seller", "recipient", "counterparty"],
+
         // Utilities. The corpus case that motivated this list, and a real one: almost nobody calls
         // their electricity bill an electricity bill when asking about it.
         ["energy", "electricity", "electric", "power", "utility", "utilities", "gas", "heating",

@@ -28,7 +28,7 @@ namespace Chatbot.Application.Analysis;
 /// reader can check it rather than having to trust it.
 /// </para>
 /// </remarks>
-public sealed class DatasetCalculator : IDatasetCalculator
+public sealed partial class DatasetCalculator : IDatasetCalculator
 {
     /// <summary>Rows read for one question. Beyond this a calculation belongs in the database, not in memory.</summary>
     private const int MaximumRows = 50_000;
@@ -98,7 +98,10 @@ public sealed class DatasetCalculator : IDatasetCalculator
 
         var today = DateOnly.FromDateTime(_clock.UtcNow.UtcDateTime);
 
-        if (datasetIds.Count == 0 || CalculationRequest.Resolve(earlierQuestions, question, today) is not { } request)
+        var request = CalculationRequest.Resolve(earlierQuestions, question, today);
+        var pattern = ReadPattern(question);
+
+        if (datasetIds.Count == 0 || (request is null && pattern is null))
         {
             return null;
         }
@@ -114,7 +117,12 @@ public sealed class DatasetCalculator : IDatasetCalculator
         {
             foreach (var table in await LoadTablesAsync(dataset, cancellationToken).ConfigureAwait(false))
             {
-                if (Calculate(request, dataset, table) is not { } calculation)
+                // A figure that can be worked out comes first: "what do I spend on subscriptions?" is a
+                // total where the file has such a category, and a list of what is paid monthly where it has not.
+                var calculation = request is null ? null : Calculate(request, dataset, table);
+                calculation ??= pattern is { } kind ? FindPattern(kind, dataset, table) : null;
+
+                if (calculation is null)
                 {
                     continue;
                 }

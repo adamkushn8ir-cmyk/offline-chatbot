@@ -100,7 +100,7 @@ public sealed class ChatService : IChatService
 
         var route = await _router
             .RouteAsync(
-                asked?.RoutingText ?? message,
+                asked?.RoutingText ?? DatasetCalculator.PaymentRoutingText(message) ?? message,
                 continued ? conversation.ActiveDatasetIds : command.DatasetIds,
                 command.Preference,
                 userId,

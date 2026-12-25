@@ -1,30 +1,41 @@
 Date,Category,Merchant,Amount,Notes
 2026-01-01,Groceries,Corner Market,13.23,Milk and bread
 2026-01-01,Home,Mill Lane Hardware,64.22,Paint and brushes
+2026-01-01,Subscriptions,Riverside Gym,32.00,Membership
+2026-01-03,Subscriptions,StreamBox,9.99,Films and TV
 2026-01-05,Groceries,Corner Market,7.62,Milk and bread
 2026-01-07,Eating out,Canal Coffee,10.60,Coffee and cake
 2026-01-08,Groceries,Hill Street Grocer,54.38,Weekly shop
 2026-01-09,Transport,Bayside Garage,60.04,Petrol
 2026-01-10,Utilities,City Power,154.82,Electricity
+2026-01-12,Subscriptions,Court Monthly,4.50,Magazine
 2026-01-17,Transport,Metro Rail,25.51,Train top-up
 2026-01-24,Groceries,Hill Street Grocer,59.39,Weekly shop
 2026-01-25,Utilities,North Water,34.41,Water
 2026-01-27,Eating out,Olive & Thyme,27.61,Dinner
+2026-01-28,Subscriptions,Orbit Mobile,18.00,Phone
+2026-02-01,Subscriptions,Riverside Gym,32.00,Membership
+2026-02-03,Subscriptions,StreamBox,9.99,Films and TV
 2026-02-06,Transport,Bayside Garage,50.45,Petrol
 2026-02-09,Eating out,Olive & Thyme,27.04,Dinner
 2026-02-09,Groceries,Hill Street Grocer,48.45,Weekly shop
 2026-02-10,Groceries,Corner Market,11.21,Milk and bread
 2026-02-12,Utilities,City Power,121.99,Electricity
+2026-02-12,Subscriptions,Court Monthly,4.50,Magazine
 2026-02-13,Transport,Metro Rail,25.08,Train top-up
 2026-02-18,Home,Mill Lane Hardware,64.95,Paint and brushes
 2026-02-20,Utilities,North Water,36.36,Water
 2026-02-24,Groceries,Corner Market,23.30,Milk and bread
 2026-02-26,Groceries,Hill Street Grocer,52.05,Weekly shop
 2026-02-27,Eating out,Canal Coffee,10.06,Coffee and cake
+2026-02-28,Subscriptions,Orbit Mobile,18.00,Phone
 2026-03-01,Groceries,Hill Street Grocer,87.08,Weekly shop
+2026-03-01,Subscriptions,Riverside Gym,32.00,Membership
 2026-03-03,Eating out,Olive & Thyme,25.57,Dinner
+2026-03-03,Subscriptions,StreamBox,9.99,Films and TV
 2026-03-08,Transport,Metro Rail,22.27,Train top-up
 2026-03-10,Groceries,Corner Market,21.26,Milk and bread
+2026-03-12,Subscriptions,Court Monthly,4.50,Magazine
 2026-03-14,Utilities,City Power,145.55,Electricity
 2026-03-14,Utilities,North Water,37.16,Water
 2026-03-17,Groceries,Corner Market,9.51,Milk and bread
@@ -32,18 +43,25 @@ Date,Category,Merchant,Amount,Notes
 2026-03-19,Groceries,Hill Street Grocer,76.06,Weekly shop
 2026-03-21,Eating out,Canal Coffee,10.98,Coffee and cake
 2026-03-27,Transport,Bayside Garage,60.35,Petrol
+2026-03-28,Subscriptions,Orbit Mobile,18.00,Phone
+2026-04-01,Subscriptions,Riverside Gym,32.00,Membership
 2026-04-02,Eating out,Canal Coffee,8.96,Coffee and cake
+2026-04-03,Subscriptions,StreamBox,9.99,Films and TV
 2026-04-05,Groceries,Hill Street Grocer,91.85,Weekly shop
 2026-04-07,Groceries,Corner Market,17.43,Milk and bread
 2026-04-07,Groceries,Corner Market,7.20,Milk and bread
 2026-04-09,Home,Mill Lane Hardware,60.21,Paint and brushes
+2026-04-11,Eating out,Olive & Thyme,27.43,Dinner
 2026-04-11,Eating out,Olive & Thyme,27.43,Dinner
 2026-04-12,Utilities,North Water,37.05,Water
 2026-04-15,Utilities,City Power,130.71,Electricity
 2026-04-16,Groceries,Hill Street Grocer,75.85,Weekly shop
 2026-04-18,Transport,Bayside Garage,49.58,Petrol
 2026-04-19,Transport,Metro Rail,22.49,Train top-up
+2026-04-28,Subscriptions,Orbit Mobile,18.00,Phone
 2026-05-01,Groceries,Corner Market,6.77,Milk and bread
+2026-05-01,Subscriptions,Riverside Gym,32.00,Membership
+2026-05-03,Subscriptions,StreamBox,9.99,Films and TV
 2026-05-04,Groceries,Hill Street Grocer,55.88,Weekly shop
 2026-05-05,Eating out,Olive & Thyme,50.36,Dinner
 2026-05-06,Groceries,Corner Market,11.24,Milk and bread
@@ -54,8 +72,11 @@ Date,Category,Merchant,Amount,Notes
 2026-05-20,Groceries,Hill Street Grocer,84.55,Weekly shop
 2026-05-20,Home,Mill Lane Hardware,54.84,Paint and brushes
 2026-05-23,Utilities,City Power,121.80,Electricity
+2026-05-28,Subscriptions,Orbit Mobile,18.00,Phone
 2026-06-01,Utilities,North Water,36.54,Water
+2026-06-01,Subscriptions,Riverside Gym,32.00,Membership
 2026-06-03,Groceries,Hill Street Grocer,53.84,Weekly shop
+2026-06-03,Subscriptions,StreamBox,9.99,Films and TV
 2026-06-06,Utilities,City Power,133.24,Electricity
 2026-06-07,Groceries,Hill Street Grocer,86.28,Weekly shop
 2026-06-10,Eating out,Olive & Thyme,43.43,Dinner
@@ -65,3 +86,4 @@ Date,Category,Merchant,Amount,Notes
 2026-06-15,Eating out,Canal Coffee,10.87,Coffee and cake
 2026-06-15,Transport,Metro Rail,20.37,Train top-up
 2026-06-26,Transport,Bayside Garage,60.48,Petrol
+2026-06-28,Subscriptions,Orbit Mobile,18.00,Phone

@@ -40,6 +40,43 @@ describe('layOutAnswer', () => {
     );
   });
 
+  it('lays out what is paid every month as a bar for each payee, notes and all', () => {
+    const layout = layOutAnswer(
+      [
+        'Paid every month: 3 found, 59.99 a month from 21 rows',
+        '',
+        '- Riverside Gym: 32.00 (6 rows)',
+        '- City Power, varies: £154.82 (5 rows)',
+        '- Court Monthly, last paid March: 4.50 (3 rows)',
+        '',
+        'Counted: one charge a month, 3 months or more',
+      ].join('\n'),
+    );
+
+    expect(layout?.figure).toBe('3 found, 59.99 a month');
+    expect(layout?.after).toBe(' from 21 rows');
+    expect(layout?.groups.map((group) => [group.label, group.figure, group.rows])).toEqual([
+      ['Riverside Gym', '32.00', '6 rows'],
+      ['City Power, varies', '£154.82', '5 rows'],
+      ['Court Monthly, last paid March', '4.50', '3 rows'],
+    ]);
+    expect(layout?.text).toBe('Counted: one charge a month, 3 months or more');
+  });
+
+  it('marks what was charged again, and keeps what is usual beside the rows', () => {
+    const twice = layOutAnswer(
+      'Charged twice: 27.43 charged again from 2 rows\n\nCounted: same payee, same amount, same day\n\n- Row 53: Merchant: Olive & Thyme; Amount: 27.43\n- Row 54: Merchant: Olive & Thyme; Amount: 27.43',
+    );
+    const unusual = layOutAnswer(
+      'More than usual: £51.01 over from 1 row\n\nCounted: payees with 4 charges or more\nOlive & Thyme: usually £27.43\n\n- Row 65: Merchant: Olive & Thyme; Amount: 50.36',
+    );
+
+    expect([twice?.before, twice?.figure, twice?.after]).toEqual(['Charged twice: ', '27.43', ' charged again from 2 rows']);
+    expect(twice?.rows.map((row) => row.number)).toEqual(['53', '54']);
+    expect(unusual?.figure).toBe('£51.01');
+    expect(unusual?.text).toBe('Counted: payees with 4 charges or more\nOlive & Thyme: usually £27.43');
+  });
+
   it('leaves an ordinary answer alone', () => {
     expect(layOutAnswer('Page 3 says the deposit is returned within 10 days.')).toBeNull();
   });

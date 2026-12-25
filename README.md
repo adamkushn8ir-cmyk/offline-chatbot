@@ -24,8 +24,8 @@ Language models are bad at adding up. So totals, averages, medians, counts, high
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/most.webp" alt="Highest total Amount by Category: Utilities, 1,028.77 of 3,097.68, with a bar for each of five categories"></td>
-<td width="50%"><img src="docs/images/compare.webp" alt="Total Amount, April against March: 12.71 lower, minus 2.3%, with a bar for each month"></td>
+<td width="50%"><img src="docs/images/most.webp" alt="Highest total Amount by Category: Utilities, 1,028.77 of 3,498.55, with a bar for each of six categories"></td>
+<td width="50%"><img src="docs/images/compare.webp" alt="Total Amount, April against March: 10.22 higher, plus 1.7%, with a bar for each month"></td>
 </tr>
 <tr>
 <td><b>Groups.</b> By category, merchant, month or any other column.</td>
@@ -43,10 +43,36 @@ Language models are bad at adding up. So totals, averages, medians, counts, high
 | How many purchases were over £100? | Only the rows past a limit |
 | What is the median amount? | The middle value |
 | And in June? &nbsp;·&nbsp; What about transport? | The last question again, with that one thing changed |
+| What are my subscriptions? | Every payee charged once a month, and what each costs |
+| Was I charged twice? | The same payee, amount and day more than once |
+| Anything unusual? | Charges well above what that payee usually costs |
 
 Under an answer are the follow-ups that file can certainly take. Each one is checked before it is offered.
 
 The rule from before still holds. "Last week", "the most and the least", a month with no rows to compare against: anything that can't be read with certainty gets no figure.
+
+## Three questions that need no figure in mind
+
+<img src="docs/images/payments.webp" alt="Asking 'What are my subscriptions?': three payees found, 59.99 a month, and a fourth that stopped in March. Pressing 'Was I charged twice?' shows two identical dinner charges on one day. Pressing 'Anything unusual?' shows three charges well above what those payees usually cost" width="100%">
+
+The questions above all ask for a number. These three ask it to look, and they work on any list of payments: a bank's export or a spreadsheet you keep yourself.
+
+<table>
+<tr>
+<td width="33%"><img src="docs/images/subs.webp" alt="Paid every month: 3 found, 59.99 a month from 21 rows. Riverside Gym 32.00, Orbit Mobile 18.00, StreamBox 9.99, and Court Monthly, last paid March, 4.50"></td>
+<td width="33%"><img src="docs/images/twice.webp" alt="Charged twice: 27.43 charged again from 2 rows. Rows 53 and 54 are the same restaurant, the same amount, on 11 April"></td>
+<td width="33%"><img src="docs/images/unusual.webp" alt="More than usual: 51.01 over from 3 rows. A grocery shop of 23.30 where 11.23 is usual, and two dinners of 50.36 and 43.43 where 27.43 is usual"></td>
+</tr>
+<tr>
+<td><b>What are my subscriptions?</b> Every payee charged once a month, around the same day, three months running. One that has stopped says when it was last paid.</td>
+<td><b>Was I charged twice?</b> The same payee, the same amount, the same day. It gives what the extra charge came to.</td>
+<td><b>Anything unusual?</b> A charge well above what that payee usually costs, with the usual figure beside it.</td>
+</tr>
+</table>
+
+Each answer says in one line what was counted, and lists the rows. None of them says a charge is a mistake. Two dinners at the same place on the same day might be two dinners. It shows you the rows and what they add up to, and the judgement stays yours.
+
+A bank's export is messier than a spreadsheet you keep yourself, so a few things are settled first. Money out and money in can have a column each. A running balance is left out, because a balance is never a payment. Where a file has a tidied-up name beside the raw description from the card machine, it goes by the name. If two columns could each be the payee, or the amount, and neither is plainly the one, it says nothing. These layouts are tested with made-up statements, not with every bank's real export.
 
 ## What it does
 
@@ -80,7 +106,7 @@ The rule from before still holds. "Last week", "the most and the least", a month
 flowchart TD
     Q([Your question]) --> R{Which file<br>is it about?}
     R -->|none of them| S[Say so]
-    R -->|this one| K{Does it need<br>a figure?}
+    R -->|this one| K{Does it need a figure,<br>or a look through<br>the payments?}
     K -->|yes| C[Work it out from<br>every matching row]
     K -->|no| P[Find the closest<br>passages]
     C --> A([Answer, with its rows])
@@ -203,8 +229,8 @@ in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Tests
 
 ```bash
-dotnet test                                  # 221 unit + 22 integration
-cd src/Chatbot.Web && npm test -- --watch=false   # 54 frontend
+dotnet test                                  # 257 unit + 23 integration
+cd src/Chatbot.Web && npm test -- --watch=false   # 56 frontend
 ```
 
 The integration suite drives the full stack over HTTP against a real PostgreSQL — including the
